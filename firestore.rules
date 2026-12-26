@@ -1,14 +1,47 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedInAs(uid) {
+    function owns(uid) {
       return request.auth != null && request.auth.uid == uid;
     }
+    function validProfile() {
+      return request.resource.data.keys().hasOnly([
+        'displayName', 'mealsPerDay', 'goal', 'updatedAt'
+      ])
+      && request.resource.data.displayName is string
+      && request.resource.data.displayName.size() <= 100
+      && request.resource.data.mealsPerDay in [3, 4, 5]
+      && request.resource.data.goal in ['equilibrio', 'emagrecimento', 'ganho-massa']
+      && request.resource.data.updatedAt is timestamp;
+    }
+    function validDietPlan() {
+      return request.resource.data.keys().hasOnly([
+        'title', 'notes', 'createdAt', 'createdAtServer', 'mealsPerDay', 'menu'
+      ])
+      && request.resource.data.keys().hasAll([
+        'title', 'notes', 'createdAt', 'createdAtServer', 'mealsPerDay', 'menu'
+      ])
+      && request.resource.data.title is string
+      && request.resource.data.title.size() > 0
+      && request.resource.data.title.size() <= 100
+      && request.resource.data.notes is string
+      && request.resource.data.notes.size() <= 2000
+      && request.resource.data.createdAt is string
+      && request.resource.data.createdAtServer is timestamp
+      && request.resource.data.mealsPerDay in [3, 4, 5]
+      && (request.resource.data.menu == null
+        || (request.resource.data.menu is list && request.resource.data.menu.size() == 7));
+    }
     match /users/{uid} {
-      allow read, create, update, delete: if signedInAs(uid);
-      match /{document=**} {
-        allow read, create, update, delete: if signedInAs(uid);
+      allow read: if owns(uid);
+      allow create, update: if owns(uid) && validProfile();
+      allow delete: if owns(uid);
+
+      match /dietPlans/{planId} {
+        allow read, delete: if owns(uid);
+        allow create, update: if owns(uid) && validDietPlan();
       }
+      // Qualquer coleção não declarada permanece bloqueada por padrão.
     }
   }
 }
