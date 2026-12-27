@@ -1,0 +1,55 @@
+name: Demo PratoLeve no GitHub Pages
+
+on:
+  push:
+    branches: [feat/github-pages-demo]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-demo-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v5
+      - name: Configurar Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Instalar dependências
+        run: npm install
+      - name: Validar tipos e testes
+        run: |
+          npm run typecheck
+          npm test
+      - name: Gerar versão de demonstração
+        run: npm run build
+        env:
+          VITE_BASE_PATH: /Dieta-inteligente-V2/
+      - name: Preparar artefato do Pages
+        if: github.event_name == 'push'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar demonstração
+        id: deployment
+        uses: actions/deploy-pages@v4
