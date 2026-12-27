@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth'
-import { addDoc, collection, getDocs, orderBy, query, serverTimestamp, setDoc, doc } from 'firebase/firestore'
+import { addDoc, collection, getDoc, getDocs, orderBy, query, serverTimestamp, setDoc, doc } from 'firebase/firestore'
 import { Activity, Apple, CalendarDays, Cloud, LogIn, LogOut, Save, ShieldCheck, ShoppingBasket, RefreshCw } from 'lucide-react'
 import { auth, db, firebaseConfigured, googleProvider } from './firebase'
 import { validateProfile, type DietPlan, type Profile } from './diet'
@@ -28,9 +28,13 @@ export default function App() {
   useEffect(() => {
     async function load() {
       if (!user || !db) { setPlans([]); return }
-      const snap = await getDocs(query(collection(db, 'users', user.uid, 'dietPlans'), orderBy('createdAt', 'desc')))
+      const [snap, profileSnap] = await Promise.all([
+        getDocs(query(collection(db, 'users', user.uid, 'dietPlans'), orderBy('createdAt', 'desc'))),
+        getDoc(doc(db, 'users', user.uid)),
+      ])
       setPlans(snap.docs.map(d => ({ id: d.id, ...d.data() } as DietPlan)))
-      setProfile(p => ({ ...p, displayName: user.displayName || p.displayName }))
+      const saved = profileSnap.exists() ? profileSnap.data() : {}
+      setProfile(p => ({ ...p, displayName: saved.displayName || user.displayName || p.displayName, goal: saved.goal || p.goal, mealsPerDay: saved.mealsPerDay || p.mealsPerDay }))
     }
     void load().catch(() => setMessage('Não foi possível carregar o histórico. Verifique a conexão e as regras do Firestore.'))
   }, [user])
@@ -109,7 +113,7 @@ export default function App() {
         {!user && <small className="hint">Entre com Google para sincronizar seus registros.</small>}
       </article>
     </section>
-    <section className="planner">
+    <section className="planner" id="planner">
       <div className="sectionHead"><div><span className="kicker">03 / CARDÁPIO AUTOMÁTICO</span><h2>Sua semana de refeições</h2></div><button className="secondary" onClick={createWeek}><RefreshCw size={16}/> Gerar semana</button></div>
       <p className="muted">Sugestões econômicas com porções-base. O sistema não define meta de calorias nem substitui avaliação de nutricionista.</p>
       {week.length === 0 ? <div className="empty"><CalendarDays size={27}/><strong>Seu cardápio ainda não foi gerado</strong><span>Escolha 3, 4 ou 5 refeições no perfil e gere uma semana.</span><button className="primary" onClick={createWeek}>Gerar cardápio semanal</button></div> :
@@ -134,7 +138,7 @@ export default function App() {
       <div className="sectionHead"><div><span className="kicker">05 / SEU HISTÓRICO</span><h2>Registros salvos</h2></div><span className="count">{plans.length}</span></div>
       {!user ? <div className="empty"><Cloud size={26}/><strong>Seu histórico fica na sua conta</strong><span>Entre com Google para acessar seus registros em outros dispositivos.</span></div> :
         plans.length === 0 ? <div className="empty"><CalendarDays size={26}/><strong>Nenhum registro ainda</strong><span>Salve seu primeiro planejamento para começar.</span></div> :
-        <div className="planList">{plans.map(p=><article className="plan" key={p.id}><div><strong>{p.title}</strong><p>{p.notes || 'Sem observações'}</p></div><time>{new Date(p.createdAt).toLocaleDateString('pt-BR')}</time></article>)}</div>}
+        <div className="planList">{plans.map(p=><article className="plan" key={p.id}><div><strong>{p.title}</strong><p>{p.notes || 'Sem observações'}</p></div><div className="planActions"><time>{new Date(p.createdAt).toLocaleDateString('pt-BR')}</time>{p.menu?.length ? <button className="secondary" onClick={() => { setWeek(p.menu || []); document.getElementById('planner')?.scrollIntoView({behavior:'smooth'}) }}>Abrir cardápio</button> : null}</div></article>)}</div>}
     </section>
     <footer><span>PratoLeve · versão inicial em desenvolvimento</span><span>Estimativas informativas; não substituem acompanhamento nutricional.</span></footer>
   </main>
