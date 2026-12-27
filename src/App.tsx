@@ -77,7 +77,7 @@ export default function App() {
     if (!user || !db) return
     const errors = validateProfile(profile)
     if (errors.length) { setMessage(errors.join(' ')); return }
-    await setDoc(doc(db, 'users', user.uid), { ...profile, updatedAt: serverTimestamp() }, { merge: true })
+    await setDoc(doc(db, 'users', user.uid), { ...Object.fromEntries(Object.entries(profile).filter(([, value]) => value !== undefined)), updatedAt: serverTimestamp() }, { merge: true })
     setMessage('Perfil salvo com segurança.')
   }
 
@@ -91,7 +91,7 @@ export default function App() {
       const ref = await addDoc(collection(db, 'users', user.uid, 'weightEntries'), { weightKg, measuredAt, createdAt: serverTimestamp() })
       setWeights(current => [...current, { id: ref.id, weightKg, measuredAt }].sort((a,b) => a.measuredAt.localeCompare(b.measuredAt)))
       setProfile(current => ({ ...current, weightKg }))
-      await setDoc(doc(db, 'users', user.uid), { weightKg, updatedAt: serverTimestamp() }, { merge: true })
+      await setDoc(doc(db, 'users', user.uid), { ...Object.fromEntries(Object.entries(profile).filter(([, value]) => value !== undefined)), weightKg, updatedAt: serverTimestamp() }, { merge: true })
       setWeightInput('')
       setMessage('Pesagem registrada no seu histórico.')
     } catch { setMessage('Não foi possível salvar a pesagem. Verifique a conexão e as regras do Firestore.') }
@@ -145,7 +145,16 @@ export default function App() {
     setMessage('Cardápio semanal criado. Quantidades e custos são estimativas, não uma prescrição individual.')
   }
 
-  const energy = calculateEnergy(profile)\n  const chartEntries = weights.slice(-12)\n  const chartPoints = chartEntries.map((entry, index) => ({ x: 36 + (chartEntries.length <= 1 ? 0 : index * 288 / (chartEntries.length - 1)), y: 150 - ((entry.weightKg - Math.min(...chartEntries.map(item => item.weightKg), 0) + 0.1) / Math.max(1, Math.max(...chartEntries.map(item => item.weightKg), 1) - Math.min(...chartEntries.map(item => item.weightKg), 0) + 0.2)) * 100 }))\n  const shopping = buildShoppingList(week)
+  const energy = calculateEnergy(profile)
+  const periodDays = { daily: 1, weekly: 7, monthly: 30, quarterly: 90 }[historyPeriod]
+  const periodCutoff = Date.now() - periodDays * 24 * 60 * 60 * 1000
+  const periodEntries = weights.filter(entry => new Date(entry.measuredAt).getTime() >= periodCutoff)
+  const chartEntries = (periodEntries.length ? periodEntries : weights).slice(-12)
+  const weightValues = chartEntries.map(entry => entry.weightKg)
+  const minWeight = weightValues.length ? Math.min(...weightValues) : 0
+  const maxWeight = weightValues.length ? Math.max(...weightValues) : 1
+  const chartPoints = chartEntries.map((entry, index) => ({ x: 36 + (chartEntries.length <= 1 ? 0 : index * 288 / (chartEntries.length - 1)), y: 140 - ((entry.weightKg - minWeight + 0.1) / Math.max(1, maxWeight - minWeight + 0.2)) * 90 }))
+  const shopping = buildShoppingList(week)
   const shoppingTotal = shopping.reduce((sum, item) => sum + item.estimatedCost, 0)
 
   return <main className="shell" data-theme={theme}>
