@@ -32,7 +32,7 @@ export default defineConfig({
         start_url: base,
         lang: 'pt-BR',
         scope: base,
-        icons: [{ src: '/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }]
+        icons: [{ src: `${base}icon.svg`, sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }]
       },
       workbox: { navigateFallback: 'index.html' }
     })
