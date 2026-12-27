@@ -24,3 +24,6 @@
 .shoppingTotal{display:flex;justify-content:space-between;gap:12px;padding:16px 0;color:#d8c1ff}
 .shoppingTotal strong{font-size:19px}
 @media(max-width:700px){.planner{padding:19px 15px}.weekGrid{grid-template-columns:1fr}.dayCard{padding:14px}.shoppingRow{grid-template-columns:minmax(0,1fr) 78px 75px;font-size:10px;gap:6px}}
+
+.planActions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.planActions .secondary{padding:7px 10px;font-size:10px}
