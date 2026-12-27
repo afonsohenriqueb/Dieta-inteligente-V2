@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth'
 import { addDoc, collection, deleteDoc, getDoc, getDocs, orderBy, query, serverTimestamp, setDoc, doc } from 'firebase/firestore'
-import { Activity, Apple, CalendarDays, Cloud, LogIn, LogOut, Save, ShieldCheck, ShoppingBasket, RefreshCw } from 'lucide-react'
+import { Activity, Apple, CalendarDays, Cloud, LogIn, LogOut, Save, ShieldCheck, ShoppingBasket, RefreshCw, Sun, Moon } from 'lucide-react'
 import { auth, db, firebaseConfigured, googleProvider } from './firebase'
 import { validateProfile, type DietPlan, type Profile } from './diet'
 import { buildShoppingList, foods, formatQuantity, generateWeek, type PlannedDay } from './mealPlanner'
@@ -19,6 +19,12 @@ export default function App() {
   const [notes, setNotes] = useState('')
   const [message, setMessage] = useState('Entre com sua conta Google para sincronizar seu histórico.')
   const [busy, setBusy] = useState(false)
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => window.localStorage.getItem('pratoleve-theme') === 'light' ? 'light' : 'dark')
+
+  useEffect(() => {
+    window.localStorage.setItem('pratoleve-theme', theme)
+    document.documentElement.dataset.theme = theme
+  }, [theme])
 
   useEffect(() => {
     if (!auth) return
@@ -121,7 +127,7 @@ export default function App() {
   const shopping = buildShoppingList(week)
   const shoppingTotal = shopping.reduce((sum, item) => sum + item.estimatedCost, 0)
 
-  return <main className="shell">
+  return <main className="shell" data-theme={theme}>
     <header className="topbar">
       <a className="brand" href="#"><span className="brandIcon"><Apple size={21}/></span><span>Prato<span className="accent">Leve</span><small>PLANEJAMENTO INTELIGENTE</small></span></a>
       <div className="account">
