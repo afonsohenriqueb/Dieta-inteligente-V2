@@ -55,7 +55,6 @@ export function ProgressDashboard({ user, db }: Props) {
     return records.filter(r=>new Date(r.recordedAt).getTime() >= cutoff).slice(0,14).reverse()
   },[records,range])
   const chart = chartPoints(visible)
-  const goalLabel = goal === 'lose' ? 'Perder peso' : goal === 'gain' ? 'Ganhar peso/massa' : 'Manter peso'
   async function saveMeasurement() {
     if (!user || !db) { setNotice('Entre com Google para salvar suas medidas com segurança.'); return }
     const w=Number(weight), h=Number(height), a=Number(age), act=Number(activity)
