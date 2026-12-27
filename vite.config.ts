@@ -2,7 +2,10 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
+const base = process.env.VITE_BASE_PATH || '/'
+
 export default defineConfig({
+  base,
   build: {
     rollupOptions: {
       output: {
@@ -26,8 +29,9 @@ export default defineConfig({
         theme_color: '#201a2e',
         background_color: '#16121f',
         display: 'standalone',
-        start_url: '/',
+        start_url: base,
         lang: 'pt-BR',
+        scope: base,
         icons: [{ src: '/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }]
       },
       workbox: { navigateFallback: 'index.html' }
