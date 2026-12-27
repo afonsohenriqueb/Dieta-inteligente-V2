@@ -17,7 +17,7 @@ export default defineConfig({
         display: 'standalone',
         start_url: '/',
         lang: 'pt-BR',
-        icons: []
+        icons: [{ src: '/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }]
       },
       workbox: { navigateFallback: 'index.html' }
     })
