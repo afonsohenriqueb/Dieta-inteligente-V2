@@ -4,6 +4,7 @@ import { addDoc, collection, deleteDoc, getDoc, getDocs, orderBy, query, serverT
 import { Activity, Apple, CalendarDays, Cloud, LogIn, LogOut, Save, ShieldCheck, ShoppingBasket, RefreshCw, Sun, Moon } from 'lucide-react'
 import { auth, db, firebaseConfigured, googleProvider } from './firebase'
 import { validateProfile, type DietPlan, type Profile } from './diet'
+import { ProgressDashboard } from './ProgressDashboard'
 import { buildShoppingList, foods, formatQuantity, generateWeek, type PlannedDay } from './mealPlanner'
 
 const blank: Profile = { displayName: '', mealsPerDay: 3, goal: 'equilibrio' }
@@ -144,6 +145,7 @@ export default function App() {
     </section>
     {!firebaseConfigured && <div className="notice warning"><Cloud size={18}/> <span>Configuração pendente: copie <code>.env.example</code> para <code>.env.local</code> e informe as chaves do seu projeto Firebase.</span></div>}
     <div className="status" role="status">{message}</div>
+    <ProgressDashboard user={user} db={db} />
     <section className="grid">
       <article className="panel" id="perfil">
         <div className="sectionHead"><div><span className="kicker">01 / PERSONALIZAÇÃO</span><h2>Seu perfil</h2></div><Activity size={22}/></div>
