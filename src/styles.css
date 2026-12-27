@@ -27,3 +27,5 @@
 
 .planActions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
 .planActions .secondary{padding:7px 10px;font-size:10px}
+
+.historyTools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dangerButton{border:1px solid #8b4b58;background:#3a2028;color:#ffdce2;border-radius:10px;padding:7px 10px;font-size:11px;font-weight:650;cursor:pointer}.dangerButton:disabled{opacity:.5;cursor:not-allowed}.historyTools .secondary{font-size:11px;padding:8px 11px}
