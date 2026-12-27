@@ -1,3 +1,5 @@
+import type { PlannedDay } from './mealPlanner'
+
 export type Profile = {
   displayName: string
   age?: number
@@ -11,11 +13,12 @@ export type DietPlan = {
   createdAt: string
   title: string
   notes: string
-  targetCalories?: number
+  mealsPerDay?: 3 | 4 | 5
+  menu?: PlannedDay[] | null
 }
 
-// Núcleo inicial: não prescreve calorias. A lógica nutricional do legado
-// só deve ser portada após revisão técnica e validação profissional.
+// Não prescrevemos metas calóricas. A avaliação individual depende de contexto clínico
+// e deve ser feita por nutricionista ou médico quando apropriado.
 export function validateProfile(p: Profile): string[] {
   const errors: string[] = []
   if (!p.displayName.trim()) errors.push('Informe seu nome.')
