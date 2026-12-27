@@ -131,6 +131,7 @@ export default function App() {
     <header className="topbar">
       <a className="brand" href="#"><span className="brandIcon"><Apple size={21}/></span><span>Prato<span className="accent">Leve</span><small>PLANEJAMENTO INTELIGENTE</small></span></a>
       <div className="account">
+        <button className="iconButton themeToggle" onClick={() => setTheme(current => current === 'dark' ? 'light' : 'dark')} aria-label={theme === 'dark' ? 'Ativar tema claro' : 'Ativar tema noturno'} title={theme === 'dark' ? 'Tema claro' : 'Tema noturno'}>{theme === 'dark' ? <Sun size={18}/> : <Moon size={18}/>}</button>
         {user ? <><span className="userLabel">{user.displayName || user.email}</span><button className="iconButton" onClick={() => auth && signOut(auth)} aria-label="Sair"><LogOut size={18}/></button></> :
           <button className="googleButton" onClick={login} disabled={!firebaseConfigured || busy}><LogIn size={17}/> Entrar com Google</button>}
       </div>
