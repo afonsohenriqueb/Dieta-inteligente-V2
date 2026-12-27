@@ -29,3 +29,124 @@
 .planActions .secondary{padding:7px 10px;font-size:10px}
 
 .historyTools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dangerButton{border:1px solid #8b4b58;background:#3a2028;color:#ffdce2;border-radius:10px;padding:7px 10px;font-size:11px;font-weight:650;cursor:pointer}.dangerButton:disabled{opacity:.5;cursor:not-allowed}.historyTools .secondary{font-size:11px;padding:8px 11px}
+
+
+/* Tema claro opcional; o tema noturno permanece como padrão. */
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="light"] body {
+  color: #24312b;
+  background: radial-gradient(ellipse at 80% 0%, #e7f1e8 0, transparent 38%), #f6f8f5;
+}
+:root[data-theme="light"] .topbar { border-color: #dce5dc; }
+:root[data-theme="light"] .brand { color: #21352a; }
+:root[data-theme="light"] .brandIcon { background: #dcefe0; color: #27643c; }
+:root[data-theme="light"] .brand small,
+:root[data-theme="light"] .userLabel,
+:root[data-theme="light"] .muted,
+:root[data-theme="light"] .hero p,
+:root[data-theme="light"] .privacy,
+:root[data-theme="light"] .hint,
+:root[data-theme="light"] footer { color: #64736a; }
+:root[data-theme="light"] .accent,
+:root[data-theme="light"] .hero h1 em,
+:root[data-theme="light"] .kicker,
+:root[data-theme="light"] .eyebrow { color: #34794b; }
+:root[data-theme="light"] .panel,
+:root[data-theme="light"] .history,
+:root[data-theme="light"] .planner,
+:root[data-theme="light"] .shoppingPanel,
+:root[data-theme="light"] .dayCard { background: #fff; border-color: #dce5dc; }
+:root[data-theme="light"] .sectionHead h2,
+:root[data-theme="light"] .empty strong,
+:root[data-theme="light"] .plan strong,
+:root[data-theme="light"] .dayTitle strong,
+:root[data-theme="light"] .meal strong { color: #24352a; }
+:root[data-theme="light"] .panel label,
+:root[data-theme="light"] .meal,
+:root[data-theme="light"] .shoppingRows,
+:root[data-theme="light"] .shoppingTotal { color: #35473b; }
+:root[data-theme="light"] .panel input,
+:root[data-theme="light"] .panel select,
+:root[data-theme="light"] .panel textarea { background: #f8faf7; color: #24352a; border-color: #d2ddd2; }
+:root[data-theme="light"] .googleButton,
+:root[data-theme="light"] .iconButton,
+:root[data-theme="light"] .secondary { background: #f1f6f0; color: #31583b; border-color: #d3e1d2; }
+:root[data-theme="light"] .status { background: #edf5ed; color: #31583b; }
+:root[data-theme="light"] .notice.warning { background: #fff6df; color: #765719; }
+:root[data-theme="light"] .empty span,
+:root[data-theme="light"] .plan p,
+:root[data-theme="light"] .meal p,
+:root[data-theme="light"] .meal li,
+:root[data-theme="light"] .dayTitle span,
+:root[data-theme="light"] .mealLabel,
+:root[data-theme="light"] .dayTotal { color: #68786c; }
+:root[data-theme="light"] .plan,
+:root[data-theme="light"] .meal,
+:root[data-theme="light"] .shoppingRow { border-color: #e2e9e1; }
+:root[data-theme="light"] .count { background: #e5f1e5; color: #356844; }
+:root[data-theme="light"] .dangerButton { background: #fff0f0; color: #a33f49; border-color: #efc9cc; }
+:root[data-theme="light"] footer { border-color: #dce5dc; }
+.themeToggle { min-width: 40px; justify-content: center; }
+
+/* Dashboard corporal e histórico de evolução */
+.progressDashboard{margin:24px 0 18px;padding:25px;border:1px solid #3b3050;border-radius:20px;background:#211a2d}
+.progressDashboard>.sectionHead{gap:12px}.metricCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
+.metricCard{padding:17px;border:1px solid #443753;border-radius:14px;background:#191422;display:flex;flex-direction:column;gap:8px}
+.metricCard span{display:flex;align-items:center;gap:7px;color:#c7a9ff;font-size:11px}.metricCard strong{font-size:27px;letter-spacing:-.04em;color:#f5effb}.metricCard small,.chartHeader small{font-size:10px;color:#a99bb8}
+.progressColumns{display:grid;grid-template-columns:1fr 1.1fr;gap:15px;margin-top:16px}
+.progressForm,.progressChartPanel{padding:19px;border:1px solid #443753;border-radius:15px;background:#191422;min-width:0}
+.progressForm h3,.progressChartPanel h3{display:flex;align-items:center;gap:8px;margin:0 0 15px;color:#f1eafa;font-size:16px}
+.progressFields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.progressFields label{display:flex;flex-direction:column;gap:6px;color:#d8cde3;font-size:11px;font-weight:650}
+.progressFields input,.progressFields select,.chartHeader select{width:100%;min-width:0;padding:10px;border:1px solid #514261;border-radius:9px;background:#181321;color:#f5effb;font:inherit}
+.wideField{grid-column:1/-1}.chartHeader{display:flex;justify-content:space-between;align-items:center;gap:10px}.chartHeader h3{margin:0 0 4px}.chartHeader select{width:auto;font-size:10px}
+.weightChart{height:190px;margin-top:12px}.weightChart svg{width:100%;height:100%;overflow:visible}.weightChart line{stroke:#514261;stroke-width:.45;stroke-dasharray:2 2}.weightChart polyline{fill:none;stroke:#b99be9;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.weightChart circle{fill:#b99be9;stroke:#191422;stroke-width:1}
+.chartLegend{display:flex;align-items:baseline;gap:9px;margin-top:8px}.chartLegend strong{font-size:20px;color:#e4d3ff}.chartLegend span,.recordList{font-size:10px;color:#a99bb8}
+.recordList{margin-top:12px}.recordList div{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid #332a40}.recordList strong{color:#d8c1ff}
+.chartEmpty{min-height:210px}.historyNotice{margin-top:12px;padding:10px 12px;border-radius:10px;background:#29213a;color:#d9c9ef;font-size:11px}
+:root[data-theme="light"] .progressDashboard,:root[data-theme="light"] .metricCard,:root[data-theme="light"] .progressForm,:root[data-theme="light"] .progressChartPanel{background:#fff;border-color:#dce5dc}
+:root[data-theme="light"] .metricCard strong,:root[data-theme="light"] .progressForm h3,:root[data-theme="light"] .progressChartPanel h3{color:#24352a}
+:root[data-theme="light"] .metricCard span{color:#34794b}
+:root[data-theme="light"] .metricCard small,:root[data-theme="light"] .chartHeader small,:root[data-theme="light"] .chartLegend span,:root[data-theme="light"] .recordList{color:#68786c}
+:root[data-theme="light"] .progressFields label{color:#35473b}
+:root[data-theme="light"] .progressFields input,:root[data-theme="light"] .progressFields select,:root[data-theme="light"] .chartHeader select{background:#f8faf7;color:#24352a;border-color:#d2ddd2}
+:root[data-theme="light"] .weightChart line,:root[data-theme="light"] .recordList div{stroke:#d5dfd4;border-color:#e2e9e1}
+:root[data-theme="light"] .weightChart polyline{stroke:#34794b}:root[data-theme="light"] .weightChart circle{fill:#34794b;stroke:#fff}
+:root[data-theme="light"] .chartLegend strong{color:#34794b}:root[data-theme="light"] .historyNotice{background:#edf5ed;color:#31583b}
+@media(max-width:760px){.progressDashboard{padding:19px 15px}.metricCards{grid-template-columns:1fr}.progressColumns{grid-template-columns:1fr}.progressFields{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.progressFields{grid-template-columns:1fr}.chartHeader{align-items:flex-start;flex-direction:column}.chartHeader select{width:100%}}
+
+
+.dashboard{margin:18px 0 24px;padding:24px;border:1px solid #3b3050;border-radius:20px;background:#211a2d}
+.metricGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.metricCard{padding:17px;border-radius:15px;border:1px solid #443753;background:#191422;display:flex;flex-direction:column;gap:7px;min-width:0}
+.metricCard span,.metricCard small{font-size:11px;color:#b6aabe}
+.metricCard strong{font-size:clamp(20px,3vw,29px);letter-spacing:-.04em;color:#f3edf9}
+.metricCard.highlightMetric{background:linear-gradient(145deg,#382b50,#29213a);border-color:#8062ad}
+.metricCard.highlightMetric strong{color:#d8c1ff}
+.historyChart{margin-top:18px;padding:18px;border:1px solid #443753;border-radius:16px;background:#191422}
+.chartHeader{display:flex;align-items:center;justify-content:space-between;color:#c7a9ff}
+.chartHeader strong,.chartHeader small{display:block}.chartHeader small{font-size:11px;color:#b6aabe;margin-top:4px}
+.weightChart{width:100%;height:auto;max-height:230px;margin-top:14px;overflow:visible}
+.chartGridLine{stroke:#453950;stroke-width:1;stroke-dasharray:4 5}
+.chartLine{stroke:#b99be9;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.chartDot{fill:#d8c1ff;stroke:#8e72c6;stroke-width:2}
+.chartPeriod{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.chartPeriod button{border:1px solid #57466c;border-radius:9px;background:#251e31;color:#c8bdd6;padding:7px 11px;font-size:11px;cursor:pointer}
+.chartPeriod button.periodActive{background:#8e72c6;color:#160f20;border-color:#8e72c6;font-weight:750}
+.historySummary{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#aa9db8;font-size:10px;margin-top:12px}
+.weightLog{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:10px}
+.weightLog label{flex:1;min-width:150px}
+:root[data-theme="light"] .dashboard{background:#fff;border-color:#dce5dc}
+:root[data-theme="light"] .metricCard,:root[data-theme="light"] .historyChart{background:#f8faf7;border-color:#dce5dc}
+:root[data-theme="light"] .metricCard strong{color:#24352a}
+:root[data-theme="light"] .metricCard span,:root[data-theme="light"] .metricCard small,:root[data-theme="light"] .chartHeader small,:root[data-theme="light"] .historySummary{color:#68786c}
+:root[data-theme="light"] .metricCard.highlightMetric{background:#eaf3e9;border-color:#c8dec9}
+:root[data-theme="light"] .metricCard.highlightMetric strong{color:#27643c}
+:root[data-theme="light"] .chartPeriod button{background:#f1f6f0;color:#31583b;border-color:#d3e1d2}
+:root[data-theme="light"] .chartPeriod button.periodActive{background:#34794b;color:white}
+:root[data-theme="light"] .chartGridLine{stroke:#dce5dc}
+:root[data-theme="light"] .chartLine{stroke:#34794b}
+:root[data-theme="light"] .chartDot{fill:#34794b;stroke:#dcefe0}
+@media(max-width:760px){.metricGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard{padding:18px 15px}}
+@media(max-width:380px){.metricGrid{grid-template-columns:1fr}}
