@@ -36,6 +36,20 @@ service cloud.firestore {
       allow read: if owns(uid);
       allow create, update: if owns(uid) && validProfile();
       allow delete: if owns(uid);
+      match /bodyMetrics/{recordId} {
+        allow read, delete: if owns(uid);
+        allow create, update: if owns(uid)
+          && request.resource.data.keys().hasOnly(['recordedAt','weightKg','heightCm','age','sex','activity','goal','calories','createdAt'])
+          && request.resource.data.weightKg is number && request.resource.data.weightKg >= 25 && request.resource.data.weightKg <= 350
+          && request.resource.data.heightCm is number && request.resource.data.heightCm >= 100 && request.resource.data.heightCm <= 250
+          && request.resource.data.age is number && request.resource.data.age >= 18 && request.resource.data.age <= 100
+          && request.resource.data.sex in ['female','male']
+          && request.resource.data.activity in [1.2,1.375,1.55,1.725,1.9]
+          && request.resource.data.goal in ['lose','maintain','gain']
+          && request.resource.data.calories in [1000,1200,1500,1800]
+          && request.resource.data.recordedAt is string
+          && request.resource.data.createdAt is timestamp;
+      }
       match /dietPlans/{planId} {
         allow read, delete: if owns(uid);
         allow create, update: if owns(uid) && validDietPlan();
