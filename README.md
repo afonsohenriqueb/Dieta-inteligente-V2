@@ -4,13 +4,13 @@ Aplicação independente em React + TypeScript + Vite, com PWA, Firebase Authent
 
 ## Estado atual
 
-Este primeiro commit técnico entrega a base de interface, autenticação Google para web, perfil básico e histórico simples no Firestore. Ainda não é o planejador nutricional completo. A lógica do projeto original será portada somente após auditoria e validação.
+Esta etapa já inclui interface, autenticação Google para web, perfil, histórico Firestore, gerador semanal de refeições e lista de compras estimada. O motor usa porções-base e valores aproximados; ainda precisa de validação nutricional e refinamento das substituições. Não define metas calóricas nem faz prescrição individual.
 
 ## Tecnologias
 
 - React + TypeScript + Vite
 - PWA com vite-plugin-pwa
-- Firebase Authentication (Google) e Cloud Firestore
+- Firebase Authentication (Google) e Cloud Firestore\n- Motor inicial de cardápios semanais e consolidação da lista de compras\n- Vitest para testes do motor alimentar
 - Capacitor para preparação Android
 - Vercel como opção de hospedagem web
 
