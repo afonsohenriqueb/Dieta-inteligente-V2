@@ -48,6 +48,7 @@ export default function App() {
     async function load() {
       const [snap, weightSnap, profileSnap] = await Promise.all([
         getDocs(query(collection(firestore, 'users', uid, 'dietPlans'), orderBy('createdAt', 'desc'))),
+        getDocs(query(collection(firestore, 'users', uid, 'weightEntries'), orderBy('measuredAt', 'desc'))),
         getDoc(doc(firestore, 'users', uid)),
       ])
       if (!active) return
