@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth'
-import { addDoc, collection, getDoc, getDocs, orderBy, query, serverTimestamp, setDoc, doc } from 'firebase/firestore'
+import { addDoc, collection, deleteDoc, getDoc, getDocs, orderBy, query, serverTimestamp, setDoc, doc } from 'firebase/firestore'
 import { Activity, Apple, CalendarDays, Cloud, LogIn, LogOut, Save, ShieldCheck, ShoppingBasket, RefreshCw } from 'lucide-react'
 import { auth, db, firebaseConfigured, googleProvider } from './firebase'
 import { validateProfile, type DietPlan, type Profile } from './diet'
@@ -64,10 +64,37 @@ export default function App() {
         title: title.trim(), notes: notes.trim(), createdAt, createdAtServer: serverTimestamp(),
         mealsPerDay: profile.mealsPerDay, menu: week.length ? week : null,
       })
-      setPlans(p => [{ id: ref.id, title: title.trim(), notes: notes.trim(), createdAt }, ...p])
+      setPlans(p => [{ id: ref.id, title: title.trim(), notes: notes.trim(), createdAt, mealsPerDay: profile.mealsPerDay, menu: week.length ? week : null }, ...p])
       setTitle(''); setNotes(''); setMessage('Registro salvo no seu histórico.')
     } catch { setMessage('Falha ao salvar. Verifique sua conexão e as regras de segurança.') }
     finally { setBusy(false) }
+  }
+
+  async function deletePlan(plan: DietPlan) {
+    if (!user || !db) return
+    if (!window.confirm('Excluir o registro "' + plan.title + '"? Esta ação não pode ser desfeita.')) return
+    setBusy(true)
+    try {
+      await deleteDoc(doc(db, 'users', user.uid, 'dietPlans', plan.id))
+      setPlans(current => current.filter(item => item.id !== plan.id))
+      setMessage('Registro excluído do seu histórico.')
+    } catch {
+      setMessage('Não foi possível excluir o registro. Confira sua conexão e as regras do Firestore.')
+    } finally { setBusy(false) }
+  }
+
+  function exportData() {
+    const payload = { exportedAt: new Date().toISOString(), account: { uid: user?.uid, email: user?.email, displayName: user?.displayName }, profile, dietPlans: plans, notice: 'Estimativas informativas; não substituem avaliação profissional.' }
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const anchor = document.createElement('a')
+    anchor.href = url
+    anchor.download = 'pratoleve-dados-' + new Date().toISOString().slice(0, 10) + '.json'
+    document.body.appendChild(anchor)
+    anchor.click()
+    anchor.remove()
+    URL.revokeObjectURL(url)
+    setMessage('Exportação preparada com os dados carregados nesta sessão.')
   }
 
   function createWeek() {
@@ -135,10 +162,10 @@ export default function App() {
       </div>}
     </section>
     <section className="history">
-      <div className="sectionHead"><div><span className="kicker">05 / SEU HISTÓRICO</span><h2>Registros salvos</h2></div><span className="count">{plans.length}</span></div>
+      <div className="sectionHead"><div><span className="kicker">05 / SEU HISTÓRICO</span><h2>Registros salvos</h2></div><div className="historyTools"><span className="count">{plans.length}</span>{user && <button className="secondary" onClick={exportData}>Exportar meus dados</button>}</div></div>
       {!user ? <div className="empty"><Cloud size={26}/><strong>Seu histórico fica na sua conta</strong><span>Entre com Google para acessar seus registros em outros dispositivos.</span></div> :
         plans.length === 0 ? <div className="empty"><CalendarDays size={26}/><strong>Nenhum registro ainda</strong><span>Salve seu primeiro planejamento para começar.</span></div> :
-        <div className="planList">{plans.map(p=><article className="plan" key={p.id}><div><strong>{p.title}</strong><p>{p.notes || 'Sem observações'}</p></div><div className="planActions"><time>{new Date(p.createdAt).toLocaleDateString('pt-BR')}</time>{p.menu?.length ? <button className="secondary" onClick={() => { setWeek(p.menu || []); document.getElementById('planner')?.scrollIntoView({behavior:'smooth'}) }}>Abrir cardápio</button> : null}</div></article>)}</div>}
+        <div className="planList">{plans.map(p=><article className="plan" key={p.id}><div><strong>{p.title}</strong><p>{p.notes || 'Sem observações'}</p></div><div className="planActions"><time>{new Date(p.createdAt).toLocaleDateString('pt-BR')}</time>{p.menu?.length ? <button className="secondary" onClick={() => { setWeek(p.menu || []); document.getElementById('planner')?.scrollIntoView({behavior:'smooth'}) }}>Abrir cardápio</button> : null}<button className="dangerButton" onClick={() => void deletePlan(p)} disabled={busy}>Excluir</button></div></article>)}</div>}
     </section>
     <footer><span>PratoLeve · versão inicial em desenvolvimento</span><span>Estimativas informativas; não substituem acompanhamento nutricional.</span></footer>
   </main>
