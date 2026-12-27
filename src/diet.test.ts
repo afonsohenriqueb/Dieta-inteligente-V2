@@ -7,7 +7,7 @@ describe('validação do perfil', () => {
   })
 
   it('exige nome e quantidade permitida de refeições', () => {
-    expect(validateProfile({ displayName: ' ', mealsPerDay: 6 as 3, goal: 'equilibrio' })).toEqual([
+    expect(validateProfile({ displayName: ' ', mealsPerDay: 6 as unknown as 3, goal: 'equilibrio' })).toEqual([
       'Informe seu nome.',
       'Escolha 3, 4 ou 5 refeições.',
     ])
