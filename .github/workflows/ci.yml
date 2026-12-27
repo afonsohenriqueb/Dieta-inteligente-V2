@@ -22,8 +22,6 @@ jobs:
           node-version: 24
       - name: Instalar dependências
         run: npm install
-      - name: Aplicar correções não disruptivas de dependências
-        run: npm audit fix
       - name: Auditar dependências
         run: |
           npm audit --json > npm-audit.json || true
