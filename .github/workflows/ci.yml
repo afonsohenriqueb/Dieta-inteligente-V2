@@ -2,17 +2,17 @@ name: Verificação da aplicação
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/github-pages-demo, fix/mobile-auth-profile-save]
   pull_request:
-    branches: [main]
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Baixar código
         uses: actions/checkout@v5

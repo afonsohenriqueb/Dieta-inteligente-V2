@@ -1,0 +1,65 @@
+name: Capturas reais do PratoLeve
+
+on:
+  push:
+    branches: [fix/mobile-auth-profile-save]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v5
+      - name: Configurar Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Instalar dependências do projeto
+        run: npm install
+      - name: Gerar build de demonstração
+        run: npm run build
+      - name: Instalar Playwright e Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Abrir aplicação e capturar telas reais
+        run: |
+          npm run preview -- --host 127.0.0.1 > /tmp/pratoleve-preview.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/ > /dev/null; then break; fi
+            sleep 2
+          done
+          node --input-type=module <<'NODE'
+          import { chromium } from 'playwright';
+          import fs from 'node:fs';
+          fs.mkdirSync('screenshots', { recursive: true });
+          const browser = await chromium.launch({ headless: true });
+          const desktop = await browser.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
+          await desktop.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle' });
+          await desktop.screenshot({ path: 'screenshots/01-desktop-inicio.png', fullPage: true });
+          await desktop.locator('#perfil').scrollIntoViewIfNeeded();
+          await desktop.screenshot({ path: 'screenshots/02-desktop-perfil.png', fullPage: true });
+          await desktop.getByRole('button', { name: /Gerar cardápio semanal/i }).first().click();
+          await desktop.locator('.weekGrid').waitFor({ state: 'visible' });
+          await desktop.screenshot({ path: 'screenshots/03-desktop-cardapio-lista-compras.png', fullPage: true });
+          const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+          await mobile.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle' });
+          await mobile.screenshot({ path: 'screenshots/04-mobile-inicio.png', fullPage: true });
+          await mobile.getByRole('button', { name: /Gerar cardápio semanal/i }).first().click();
+          await mobile.locator('.weekGrid').waitFor({ state: 'visible' });
+          await mobile.screenshot({ path: 'screenshots/05-mobile-cardapio.png', fullPage: true });
+          await browser.close();
+          NODE
+      - name: Publicar pacote de capturas
+        uses: actions/upload-artifact@v4
+        with:
+          name: pratoleve-screenshots
+          path: screenshots/*.png
+          if-no-files-found: error
+          retention-days: 14

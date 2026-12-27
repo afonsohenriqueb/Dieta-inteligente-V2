@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth'
+import { getRedirectResult, onAuthStateChanged, signInWithRedirect, signOut, type User } from 'firebase/auth'
 import { addDoc, collection, deleteDoc, getDoc, getDocs, orderBy, query, serverTimestamp, setDoc, doc } from 'firebase/firestore'
 import { Activity, Apple, CalendarDays, Cloud, LogIn, LogOut, Save, ShieldCheck, ShoppingBasket, RefreshCw, Sun, Moon, TrendingUp, Scale } from 'lucide-react'
 import { auth, db, firebaseConfigured, googleProvider } from './firebase'
@@ -32,7 +32,22 @@ export default function App() {
 
   useEffect(() => {
     if (!auth) return
-    return onAuthStateChanged(auth, setUser)
+    let active = true
+    const unsubscribe = onAuthStateChanged(auth, setUser)
+    void getRedirectResult(auth).catch((error: unknown) => {
+      if (!active) return
+      const code = typeof error === 'object' && error && 'code' in error ? String(error.code) : ''
+      const detail = code === 'auth/unauthorized-domain'
+        ? 'Este domínio ainda não está autorizado no Firebase Authentication.'
+        : code === 'auth/operation-not-allowed'
+          ? 'O provedor Google não está habilitado no Firebase Authentication.'
+          : code === 'auth/network-request-failed'
+            ? 'Falha de rede durante o login. Confira sua conexão e tente novamente.'
+            : 'O Google não concluiu o login. Tente novamente pelo navegador externo do celular.'
+      setMessage(detail)
+      setBusy(false)
+    })
+    return () => { active = false; unsubscribe() }
   }, [])
 
   useEffect(() => {
@@ -70,19 +85,45 @@ export default function App() {
   }, [user])
 
   async function login() {
-    if (!auth) return
+    if (!auth) {
+      setMessage('Login indisponível: faltam configurações do Firebase nesta versão publicada.')
+      return
+    }
     setBusy(true)
-    try { await signInWithPopup(auth, googleProvider); setMessage('Login realizado.') }
-    catch { setMessage('Não foi possível entrar. Confira os domínios autorizados no Firebase.') }
-    finally { setBusy(false) }
+    setMessage('Abrindo o login seguro do Google…')
+    try {
+      await signInWithRedirect(auth, googleProvider)
+    } catch (error: unknown) {
+      const code = typeof error === 'object' && error && 'code' in error ? String(error.code) : ''
+      setMessage(code === 'auth/unauthorized-domain'
+        ? 'Domínio não autorizado. Adicione afonsohenriqueb.github.io em Firebase > Authentication > Settings > Authorized domains.'
+        : code === 'auth/operation-not-allowed'
+          ? 'Ative o provedor Google em Firebase > Authentication > Sign-in method.'
+          : 'Não foi possível iniciar o login. Verifique a conexão e tente abrir o site no Chrome ou Safari.')
+      setBusy(false)
+    }
   }
 
   async function saveProfile() {
-    if (!user || !db) return
+    if (!user) { setMessage('Entre com sua conta Google antes de salvar o perfil.'); return }
+    if (!db) { setMessage('Banco de dados indisponível: confira as variáveis do Firebase na publicação.'); return }
     const errors = validateProfile(profile)
     if (errors.length) { setMessage(errors.join(' ')); return }
-    await setDoc(doc(db, 'users', user.uid), { ...Object.fromEntries(Object.entries(profile).filter(([, value]) => value !== undefined)), updatedAt: serverTimestamp() }, { merge: true })
-    setMessage('Perfil salvo com segurança.')
+    setBusy(true)
+    setMessage('Salvando seu perfil…')
+    try {
+      await setDoc(doc(db, 'users', user.uid), { ...Object.fromEntries(Object.entries(profile).filter(([, value]) => value !== undefined)), updatedAt: serverTimestamp() }, { merge: true })
+      setMessage('Perfil salvo com segurança.')
+    } catch (error: unknown) {
+      const code = typeof error === 'object' && error && 'code' in error ? String(error.code) : ''
+      setMessage(code === 'permission-denied'
+        ? 'O Firestore recusou a gravação. Confira se as regras firestore.rules foram publicadas no projeto Firebase.'
+        : code === 'unavailable'
+          ? 'Firebase temporariamente indisponível. Confira a conexão e tente novamente.'
+          : 'Não foi possível salvar o perfil. Verifique sua conexão e as configurações do Firebase.')
+    } finally {
+      setBusy(false)
+    }
   }
 
   async function saveWeight() {
@@ -167,7 +208,7 @@ export default function App() {
       <div className="account">
         <button className="iconButton themeToggle" onClick={() => setTheme(current => current === 'dark' ? 'light' : 'dark')} aria-label={theme === 'dark' ? 'Ativar tema claro' : 'Ativar tema noturno'} title={theme === 'dark' ? 'Tema claro' : 'Tema noturno'}>{theme === 'dark' ? <Sun size={18}/> : <Moon size={18}/>}</button>
         {user ? <><span className="userLabel">{user.displayName || user.email}</span><button className="iconButton" onClick={() => auth && signOut(auth)} aria-label="Sair"><LogOut size={18}/></button></> :
-          <button className="googleButton" onClick={login} disabled={!firebaseConfigured || busy}><LogIn size={17}/> Entrar com Google</button>}
+          <button className="googleButton" onClick={login} disabled={!firebaseConfigured || busy} aria-label="Entrar com Google"><LogIn size={17}/> Entrar com Google</button>}
       </div>
     </header>
     <section className="hero">
@@ -215,7 +256,7 @@ export default function App() {
         <label>Peso desejado (kg)<input type="number" min="25" max="350" step="0.1" value={profile.targetWeightKg ?? ''} onChange={e=>setProfile({...profile,targetWeightKg:Number(e.target.value)||undefined})} placeholder="Opcional"/></label>
         <label>Sexo para a equação metabólica<select value={profile.sex || 'feminino'} onChange={e=>setProfile({...profile,sex:e.target.value as Profile['sex']})}><option value="feminino">Feminino</option><option value="masculino">Masculino</option></select></label>
         <label>Nível de atividade<select value={profile.activityLevel || 'sedentario'} onChange={e=>setProfile({...profile,activityLevel:e.target.value as Profile['activityLevel']})}><option value="sedentario">Sedentário</option><option value="leve">Leve (1–3 dias/semana)</option><option value="moderado">Moderado (3–5 dias/semana)</option><option value="alto">Alto (6–7 dias/semana)</option><option value="muito-alto">Muito alto</option></select></label>
-        <button className="primary full" onClick={saveProfile} disabled={!user}><Save size={17}/> Salvar perfil</button>
+        <button className="primary full" onClick={saveProfile} disabled={!user || busy}><Save size={17}/> Salvar perfil</button>
         <div className="weightLog"><label>Registrar peso de hoje (kg)<input type="number" step="0.1" value={weightInput} onChange={e=>setWeightInput(e.target.value)} placeholder={profile.weightKg ? String(profile.weightKg) : "Ex.: 74,5"}/></label><button className="secondary" onClick={saveWeight} disabled={!user || busy}>Registrar pesagem</button></div>
         {!user && <small className="hint">Faça login para salvar suas preferências.</small>}
       </article>
