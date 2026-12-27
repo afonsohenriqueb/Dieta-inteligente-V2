@@ -25,7 +25,7 @@ Esta etapa já inclui interface, autenticação Google para web, perfil, histór
 1. Clone este repositório.
 2. Execute `npm install`.
 3. Copie `.env.example` para `.env.local`.
-4. Crie um projeto Firebase e habilite Authentication > Google e Cloud Firestore.
+4. Siga o guia [Configuração do Firebase](docs/FIREBASE-SETUP.md) para criar o projeto no plano Spark e habilitar Authentication > Google e Cloud Firestore.
 5. Preencha as variáveis públicas Firebase em `.env.local`.
 6. Em Authentication > Settings, autorize `localhost` e os domínios de produção.
 7. Publique as regras de `firestore.rules` no Firestore.
