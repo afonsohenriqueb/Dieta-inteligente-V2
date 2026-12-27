@@ -32,6 +32,7 @@ export default function App() {
     if (!user || !db) return () => { active = false }
 
     const uid = user.uid
+    const displayName = user.displayName || ''
     const firestore = db
     async function load() {
       const [snap, profileSnap] = await Promise.all([
@@ -43,7 +44,7 @@ export default function App() {
       const saved = profileSnap.exists() ? profileSnap.data() : {}
       setProfile(p => ({
         ...p,
-        displayName: saved.displayName || user.displayName || '',
+        displayName: saved.displayName || displayName,
         goal: saved.goal || p.goal,
         mealsPerDay: saved.mealsPerDay || p.mealsPerDay,
       }))
