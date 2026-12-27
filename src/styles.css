@@ -29,3 +29,61 @@
 .planActions .secondary{padding:7px 10px;font-size:10px}
 
 .historyTools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dangerButton{border:1px solid #8b4b58;background:#3a2028;color:#ffdce2;border-radius:10px;padding:7px 10px;font-size:11px;font-weight:650;cursor:pointer}.dangerButton:disabled{opacity:.5;cursor:not-allowed}.historyTools .secondary{font-size:11px;padding:8px 11px}
+
+
+/* Tema claro opcional; o tema noturno permanece como padrão. */
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="light"] body {
+  color: #24312b;
+  background: radial-gradient(ellipse at 80% 0%, #e7f1e8 0, transparent 38%), #f6f8f5;
+}
+:root[data-theme="light"] .topbar { border-color: #dce5dc; }
+:root[data-theme="light"] .brand { color: #21352a; }
+:root[data-theme="light"] .brandIcon { background: #dcefe0; color: #27643c; }
+:root[data-theme="light"] .brand small,
+:root[data-theme="light"] .userLabel,
+:root[data-theme="light"] .muted,
+:root[data-theme="light"] .hero p,
+:root[data-theme="light"] .privacy,
+:root[data-theme="light"] .hint,
+:root[data-theme="light"] footer { color: #64736a; }
+:root[data-theme="light"] .accent,
+:root[data-theme="light"] .hero h1 em,
+:root[data-theme="light"] .kicker,
+:root[data-theme="light"] .eyebrow { color: #34794b; }
+:root[data-theme="light"] .panel,
+:root[data-theme="light"] .history,
+:root[data-theme="light"] .planner,
+:root[data-theme="light"] .shoppingPanel,
+:root[data-theme="light"] .dayCard { background: #fff; border-color: #dce5dc; }
+:root[data-theme="light"] .sectionHead h2,
+:root[data-theme="light"] .empty strong,
+:root[data-theme="light"] .plan strong,
+:root[data-theme="light"] .dayTitle strong,
+:root[data-theme="light"] .meal strong { color: #24352a; }
+:root[data-theme="light"] .panel label,
+:root[data-theme="light"] .meal,
+:root[data-theme="light"] .shoppingRows,
+:root[data-theme="light"] .shoppingTotal { color: #35473b; }
+:root[data-theme="light"] .panel input,
+:root[data-theme="light"] .panel select,
+:root[data-theme="light"] .panel textarea { background: #f8faf7; color: #24352a; border-color: #d2ddd2; }
+:root[data-theme="light"] .googleButton,
+:root[data-theme="light"] .iconButton,
+:root[data-theme="light"] .secondary { background: #f1f6f0; color: #31583b; border-color: #d3e1d2; }
+:root[data-theme="light"] .status { background: #edf5ed; color: #31583b; }
+:root[data-theme="light"] .notice.warning { background: #fff6df; color: #765719; }
+:root[data-theme="light"] .empty span,
+:root[data-theme="light"] .plan p,
+:root[data-theme="light"] .meal p,
+:root[data-theme="light"] .meal li,
+:root[data-theme="light"] .dayTitle span,
+:root[data-theme="light"] .mealLabel,
+:root[data-theme="light"] .dayTotal { color: #68786c; }
+:root[data-theme="light"] .plan,
+:root[data-theme="light"] .meal,
+:root[data-theme="light"] .shoppingRow { border-color: #e2e9e1; }
+:root[data-theme="light"] .count { background: #e5f1e5; color: #356844; }
+:root[data-theme="light"] .dangerButton { background: #fff0f0; color: #a33f49; border-color: #efc9cc; }
+:root[data-theme="light"] footer { border-color: #dce5dc; }
+.themeToggle { min-width: 40px; justify-content: center; }
