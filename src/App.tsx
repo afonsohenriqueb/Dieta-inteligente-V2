@@ -26,17 +26,30 @@ export default function App() {
   }, [])
 
   useEffect(() => {
+    let active = true
+    setPlans([])
+    setProfile({ ...blank, displayName: user?.displayName || '' })
+    if (!user || !db) return () => { active = false }
+
     async function load() {
-      if (!user || !db) { setPlans([]); return }
       const [snap, profileSnap] = await Promise.all([
         getDocs(query(collection(db, 'users', user.uid, 'dietPlans'), orderBy('createdAt', 'desc'))),
         getDoc(doc(db, 'users', user.uid)),
       ])
+      if (!active) return
       setPlans(snap.docs.map(d => ({ id: d.id, ...d.data() } as DietPlan)))
       const saved = profileSnap.exists() ? profileSnap.data() : {}
-      setProfile(p => ({ ...p, displayName: saved.displayName || user.displayName || p.displayName, goal: saved.goal || p.goal, mealsPerDay: saved.mealsPerDay || p.mealsPerDay }))
+      setProfile(p => ({
+        ...p,
+        displayName: saved.displayName || user.displayName || '',
+        goal: saved.goal || p.goal,
+        mealsPerDay: saved.mealsPerDay || p.mealsPerDay,
+      }))
     }
-    void load().catch(() => setMessage('Não foi possível carregar o histórico. Verifique a conexão e as regras do Firestore.'))
+    void load().catch(() => {
+      if (active) setMessage('Não foi possível carregar o histórico. Verifique a conexão e as regras do Firestore.')
+    })
+    return () => { active = false }
   }, [user])
 
   async function login() {
