@@ -87,3 +87,31 @@
 :root[data-theme="light"] .dangerButton { background: #fff0f0; color: #a33f49; border-color: #efc9cc; }
 :root[data-theme="light"] footer { border-color: #dce5dc; }
 .themeToggle { min-width: 40px; justify-content: center; }
+
+/* Dashboard corporal e histórico de evolução */
+.progressDashboard{margin:24px 0 18px;padding:25px;border:1px solid #3b3050;border-radius:20px;background:#211a2d}
+.progressDashboard>.sectionHead{gap:12px}.metricCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
+.metricCard{padding:17px;border:1px solid #443753;border-radius:14px;background:#191422;display:flex;flex-direction:column;gap:8px}
+.metricCard span{display:flex;align-items:center;gap:7px;color:#c7a9ff;font-size:11px}.metricCard strong{font-size:27px;letter-spacing:-.04em;color:#f5effb}.metricCard small,.chartHeader small{font-size:10px;color:#a99bb8}
+.progressColumns{display:grid;grid-template-columns:1fr 1.1fr;gap:15px;margin-top:16px}
+.progressForm,.progressChartPanel{padding:19px;border:1px solid #443753;border-radius:15px;background:#191422;min-width:0}
+.progressForm h3,.progressChartPanel h3{display:flex;align-items:center;gap:8px;margin:0 0 15px;color:#f1eafa;font-size:16px}
+.progressFields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.progressFields label{display:flex;flex-direction:column;gap:6px;color:#d8cde3;font-size:11px;font-weight:650}
+.progressFields input,.progressFields select,.chartHeader select{width:100%;min-width:0;padding:10px;border:1px solid #514261;border-radius:9px;background:#181321;color:#f5effb;font:inherit}
+.wideField{grid-column:1/-1}.chartHeader{display:flex;justify-content:space-between;align-items:center;gap:10px}.chartHeader h3{margin:0 0 4px}.chartHeader select{width:auto;font-size:10px}
+.weightChart{height:190px;margin-top:12px}.weightChart svg{width:100%;height:100%;overflow:visible}.weightChart line{stroke:#514261;stroke-width:.45;stroke-dasharray:2 2}.weightChart polyline{fill:none;stroke:#b99be9;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.weightChart circle{fill:#b99be9;stroke:#191422;stroke-width:1}
+.chartLegend{display:flex;align-items:baseline;gap:9px;margin-top:8px}.chartLegend strong{font-size:20px;color:#e4d3ff}.chartLegend span,.recordList{font-size:10px;color:#a99bb8}
+.recordList{margin-top:12px}.recordList div{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid #332a40}.recordList strong{color:#d8c1ff}
+.chartEmpty{min-height:210px}.historyNotice{margin-top:12px;padding:10px 12px;border-radius:10px;background:#29213a;color:#d9c9ef;font-size:11px}
+:root[data-theme="light"] .progressDashboard,:root[data-theme="light"] .metricCard,:root[data-theme="light"] .progressForm,:root[data-theme="light"] .progressChartPanel{background:#fff;border-color:#dce5dc}
+:root[data-theme="light"] .metricCard strong,:root[data-theme="light"] .progressForm h3,:root[data-theme="light"] .progressChartPanel h3{color:#24352a}
+:root[data-theme="light"] .metricCard span{color:#34794b}
+:root[data-theme="light"] .metricCard small,:root[data-theme="light"] .chartHeader small,:root[data-theme="light"] .chartLegend span,:root[data-theme="light"] .recordList{color:#68786c}
+:root[data-theme="light"] .progressFields label{color:#35473b}
+:root[data-theme="light"] .progressFields input,:root[data-theme="light"] .progressFields select,:root[data-theme="light"] .chartHeader select{background:#f8faf7;color:#24352a;border-color:#d2ddd2}
+:root[data-theme="light"] .weightChart line,:root[data-theme="light"] .recordList div{stroke:#d5dfd4;border-color:#e2e9e1}
+:root[data-theme="light"] .weightChart polyline{stroke:#34794b}:root[data-theme="light"] .weightChart circle{fill:#34794b;stroke:#fff}
+:root[data-theme="light"] .chartLegend strong{color:#34794b}:root[data-theme="light"] .historyNotice{background:#edf5ed;color:#31583b}
+@media(max-width:760px){.progressDashboard{padding:19px 15px}.metricCards{grid-template-columns:1fr}.progressColumns{grid-template-columns:1fr}.progressFields{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.progressFields{grid-template-columns:1fr}.chartHeader{align-items:flex-start;flex-direction:column}.chartHeader select{width:100%}}
