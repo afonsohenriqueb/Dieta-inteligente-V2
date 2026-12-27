@@ -29,21 +29,21 @@ export default function App() {
     let active = true
     setPlans([])
     setProfile({ ...blank, displayName: user?.displayName || '' })
-    const currentUser = user
-    const firestore = db
-    if (!currentUser || !firestore) return () => { active = false }
+    if (!user || !db) return () => { active = false }
 
+    const uid = user.uid
+    const firestore = db
     async function load() {
       const [snap, profileSnap] = await Promise.all([
-        getDocs(query(collection(firestore, 'users', currentUser.uid, 'dietPlans'), orderBy('createdAt', 'desc'))),
-        getDoc(doc(firestore, 'users', currentUser.uid)),
+        getDocs(query(collection(firestore, 'users', uid, 'dietPlans'), orderBy('createdAt', 'desc'))),
+        getDoc(doc(firestore, 'users', uid)),
       ])
       if (!active) return
       setPlans(snap.docs.map(d => ({ id: d.id, ...d.data() } as DietPlan)))
       const saved = profileSnap.exists() ? profileSnap.data() : {}
       setProfile(p => ({
         ...p,
-        displayName: saved.displayName || currentUser.displayName || '',
+        displayName: saved.displayName || user.displayName || '',
         goal: saved.goal || p.goal,
         mealsPerDay: saved.mealsPerDay || p.mealsPerDay,
       }))
