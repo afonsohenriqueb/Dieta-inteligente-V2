@@ -37,7 +37,8 @@ export default function App() {
 
   useEffect(() => {
     let active = true
-    setPlans([])\n    setWeights([])
+    setPlans([])
+    setWeights([])
     setProfile({ ...blank, displayName: user?.displayName || '' })
     if (!user || !db) return () => { active = false }
 
@@ -50,13 +51,15 @@ export default function App() {
         getDoc(doc(firestore, 'users', uid)),
       ])
       if (!active) return
-      setPlans(snap.docs.map(d => ({ id: d.id, ...d.data() } as DietPlan)))\n      setWeights(weightSnap.docs.map(d => ({ id: d.id, ...d.data() } as WeightEntry)))
+      setPlans(snap.docs.map(d => ({ id: d.id, ...d.data() } as DietPlan)))
+      setWeights(weightSnap.docs.map(d => ({ id: d.id, ...d.data() } as WeightEntry)))
       const saved = profileSnap.exists() ? profileSnap.data() : {}
       setProfile(p => ({
         ...p,
         displayName: saved.displayName || displayName,
         goal: saved.goal || p.goal,
-        mealsPerDay: saved.mealsPerDay || p.mealsPerDay,\n        age: saved.age, heightCm: saved.heightCm, weightKg: saved.weightKg, targetWeightKg: saved.targetWeightKg, sex: saved.sex || p.sex, activityLevel: saved.activityLevel || p.activityLevel,
+        mealsPerDay: saved.mealsPerDay || p.mealsPerDay,
+        age: saved.age, heightCm: saved.heightCm, weightKg: saved.weightKg, targetWeightKg: saved.targetWeightKg, sex: saved.sex || p.sex, activityLevel: saved.activityLevel || p.activityLevel,
       }))
     }
     void load().catch(() => {
@@ -212,7 +215,8 @@ export default function App() {
         <label>Sexo para a equação metabólica<select value={profile.sex || 'feminino'} onChange={e=>setProfile({...profile,sex:e.target.value as Profile['sex']})}><option value="feminino">Feminino</option><option value="masculino">Masculino</option></select></label>
         <label>Nível de atividade<select value={profile.activityLevel || 'sedentario'} onChange={e=>setProfile({...profile,activityLevel:e.target.value as Profile['activityLevel']})}><option value="sedentario">Sedentário</option><option value="leve">Leve (1–3 dias/semana)</option><option value="moderado">Moderado (3–5 dias/semana)</option><option value="alto">Alto (6–7 dias/semana)</option><option value="muito-alto">Muito alto</option></select></label>
         <button className="primary full" onClick={saveProfile} disabled={!user}><Save size={17}/> Salvar perfil</button>
-        <div className="weightLog"><label>Registrar peso de hoje (kg)<input type="number" step="0.1" value={weightInput} onChange={e=>setWeightInput(e.target.value)} placeholder={profile.weightKg ? String(profile.weightKg) : "Ex.: 74,5"}/></label><button className="secondary" onClick={saveWeight} disabled={!user || busy}>Registrar pesagem</button></div>\n        {!user && <small className="hint">Faça login para salvar suas preferências.</small>}
+        <div className="weightLog"><label>Registrar peso de hoje (kg)<input type="number" step="0.1" value={weightInput} onChange={e=>setWeightInput(e.target.value)} placeholder={profile.weightKg ? String(profile.weightKg) : "Ex.: 74,5"}/></label><button className="secondary" onClick={saveWeight} disabled={!user || busy}>Registrar pesagem</button></div>
+        {!user && <small className="hint">Faça login para salvar suas preferências.</small>}
       </article>
       <article className="panel">
         <div className="sectionHead"><div><span className="kicker">02 / ORGANIZAÇÃO</span><h2>Novo registro</h2></div><CalendarDays size={22}/></div>
