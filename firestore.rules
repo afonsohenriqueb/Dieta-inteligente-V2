@@ -44,17 +44,13 @@ service cloud.firestore {
     }
 
     function validIngredients(value) {
-      return value is list && value.size() >= 1 && value.size() <= 10
+      return value is list && value.size() >= 1 && value.size() <= 5
         && validIngredient(value[0])
         && (value.size() < 2 || validIngredient(value[1]))
         && (value.size() < 3 || validIngredient(value[2]))
         && (value.size() < 4 || validIngredient(value[3]))
         && (value.size() < 5 || validIngredient(value[4]))
-        && (value.size() < 6 || validIngredient(value[5]))
-        && (value.size() < 7 || validIngredient(value[6]))
-        && (value.size() < 8 || validIngredient(value[7]))
-        && (value.size() < 9 || validIngredient(value[8]))
-        && (value.size() < 10 || validIngredient(value[9]));
+        ;
     }
     function validRecipe(value) {
       return value is map
