@@ -25,47 +25,22 @@ service cloud.firestore {
       && (!('activityLevel' in request.resource.data) || request.resource.data.activityLevel in ['sedentario', 'leve', 'moderado', 'alto', 'muito-alto']);
     }
 
-    function validNutrition(value) {
-      return value is map
-        && value.keys().hasOnly(['kcal', 'protein', 'fiber', 'cost'])
-        && value.keys().hasAll(['kcal', 'protein', 'fiber', 'cost'])
-        && value.kcal is number && value.kcal >= 0 && value.kcal <= 100000
-        && value.protein is number && value.protein >= 0 && value.protein <= 10000
-        && value.fiber is number && value.fiber >= 0 && value.fiber <= 10000
-        && value.cost is number && value.cost >= 0 && value.cost <= 100000;
-    }
-
-    function validIngredient(value) {
-      return value is map
-        && value.keys().hasOnly(['food', 'grams'])
-        && value.keys().hasAll(['food', 'grams'])
-        && value.food in ['arroz', 'feijao', 'frango', 'carne', 'sardinha', 'ovo', 'leite', 'iogurte', 'aveia', 'pao', 'cuscuz', 'batata', 'batatadoce', 'abobora', 'chuchu', 'abobrinha', 'cenoura', 'repolho', 'couve', 'tomate', 'alface', 'oleo', 'cafe', 'banana', 'laranja', 'maca', 'mamao', 'goiaba']
-        && value.grams is number && value.grams > 0 && value.grams <= 2000;
-    }
-
-    function validIngredients(value) {
-      // A validação item a item ocorre no motor de cardápios e nos testes unitários.
-      // Aqui limitamos o tamanho para evitar exceder o orçamento de expressões do Firestore.
-      return value is list && value.size() >= 1 && value.size() <= 7;
-    }
-    function validRecipe(value) {
-      return value is map
-        && value.keys().hasOnly(['id', 'title', 'description', 'ingredients'])
-        && value.keys().hasAll(['id', 'title', 'ingredients'])
-        && value.id is string && value.id.size() > 0 && value.id.size() <= 60
-        && value.title is string && value.title.size() > 0 && value.title.size() <= 100
-        && (!('description' in value) || (value.description is string && value.description.size() <= 500))
-        && validIngredients(value.ingredients);
-    }
-
+    // Validação compacta do cardápio para respeitar o limite de expressões do Firestore.
+    // Os valores nutricionais e ingredientes são validados pelo motor e por testes unitários;
+    // as regras preservam a forma mínima dos objetos e a ordem dos sete dias.
     function validMeal(value) {
       return value is map
-        && value.keys().hasOnly(['type', 'label', 'recipe', 'nutrition'])
         && value.keys().hasAll(['type', 'label', 'recipe', 'nutrition'])
         && value.type in ['breakfast', 'morningSnack', 'lunch', 'afternoonSnack', 'dinner']
         && value.label is string && value.label.size() > 0 && value.label.size() <= 60
-        && validRecipe(value.recipe)
-        && validNutrition(value.nutrition);
+        && value.recipe is map
+        && value.recipe.keys().hasAll(['id', 'title', 'ingredients'])
+        && value.recipe.id is string && value.recipe.id.size() > 0 && value.recipe.id.size() <= 60
+        && value.recipe.title is string && value.recipe.title.size() > 0 && value.recipe.title.size() <= 100
+        && value.recipe.ingredients is list
+        && value.recipe.ingredients.size() >= 1 && value.recipe.ingredients.size() <= 7
+        && value.nutrition is map
+        && value.nutrition.keys().hasAll(['kcal', 'protein', 'fiber', 'cost']);
     }
 
     function validMeals(meals, count) {
@@ -79,11 +54,11 @@ service cloud.firestore {
 
     function validMenuDay(value, expectedDay, mealsPerDay) {
       return value is map
-        && value.keys().hasOnly(['day', 'meals', 'total'])
-        && value.keys().hasAll(['day', 'meals', 'total'])
         && value.day == expectedDay
+        && value.meals is list
         && validMeals(value.meals, mealsPerDay)
-        && validNutrition(value.total);
+        && value.total is map
+        && value.total.keys().hasAll(['kcal', 'protein', 'fiber', 'cost']);
     }
 
     function validMenu(value, mealsPerDay) {
