@@ -31,17 +31,22 @@ export default function App() {
     setProfile({ ...blank, displayName: user?.displayName || '' })
     if (!user || !db) return () => { active = false }
 
+    // Capture authenticated values before entering the async closure so TypeScript
+    // can preserve the null checks while the Firestore requests are in flight.
+    const firestore = db
+    const signedInUser = user
+
     async function load() {
       const [snap, profileSnap] = await Promise.all([
-        getDocs(query(collection(db, 'users', user.uid, 'dietPlans'), orderBy('createdAt', 'desc'))),
-        getDoc(doc(db, 'users', user.uid)),
+        getDocs(query(collection(firestore, 'users', signedInUser.uid, 'dietPlans'), orderBy('createdAt', 'desc'))),
+        getDoc(doc(firestore, 'users', signedInUser.uid)),
       ])
       if (!active) return
       setPlans(snap.docs.map(d => ({ id: d.id, ...d.data() } as DietPlan)))
       const saved = profileSnap.exists() ? profileSnap.data() : {}
       setProfile(p => ({
         ...p,
-        displayName: saved.displayName || user.displayName || '',
+        displayName: saved.displayName || signedInUser.displayName || '',
         goal: saved.goal || p.goal,
         mealsPerDay: saved.mealsPerDay || p.mealsPerDay,
       }))
