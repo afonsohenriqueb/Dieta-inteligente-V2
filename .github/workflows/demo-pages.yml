@@ -33,6 +33,22 @@ jobs:
         run: |
           npm run typecheck
           npm test
+      - name: Validar configuração Firebase Web
+        run: |
+          required=(VITE_FIREBASE_API_KEY VITE_FIREBASE_AUTH_DOMAIN VITE_FIREBASE_PROJECT_ID VITE_FIREBASE_APP_ID)
+          missing=()
+          for name in "${required[@]}"; do
+            if [ -z "${!name}" ]; then missing+=("$name"); fi
+          done
+          if [ "${#missing[@]}" -gt 0 ]; then
+            printf 'Configuração Firebase incompleta. Cadastre estas Repository variables: %s\\n' "${missing[*]}"
+            exit 1
+          fi
+        env:
+          VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
       - name: Gerar versão de demonstração
         run: npm run build
         env:
