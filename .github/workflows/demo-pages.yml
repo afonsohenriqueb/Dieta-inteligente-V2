@@ -28,7 +28,7 @@ jobs:
         with:
           node-version: 24
       - name: Instalar dependências
-        run: npm install
+        run: npm ci
       - name: Validar tipos e testes
         run: |
           npm run typecheck
