@@ -13,10 +13,10 @@ Este guia prepara o Firebase no plano gratuito (Spark). A criação do projeto e
 
 ## 2. Registrar o aplicativo Web
 
-1. Na visão geral do projeto, clique no ícone **Web (</>)** para adicionar um app.
-2. Nome sugerido: `PratoLeve Web`.
-3. Não é necessário configurar Firebase Hosting, pois o deploy web será feito separadamente.
-4. Copie a configuração do SDK Web. Ela contém `apiKey`, `authDomain`, `projectId`, `storageBucket`, `messagingSenderId` e `appId`.
+1. O app Web já está registrado no projeto: a captura enviada confirma o app **Prato leve web** e seu ID Web.
+2. Em **Configurações do projeto → Geral → Seus aplicativos**, selecione esse app Web.
+3. Em **Configuração do SDK**, selecione **Config** (não CDN) e copie os seis campos: `apiKey`, `authDomain`, `projectId`, `storageBucket`, `messagingSenderId` e `appId`.
+4. O app aparece com um site Firebase Hosting vinculado. Isso não exige publicar nem configurar Hosting agora; o deploy do V2 continua separado.
 
 ## 3. Habilitar login Google
 
@@ -45,15 +45,19 @@ As regras testadas no emulador isolam documentos pelo UID autenticado. A valida�
 ## 5. Configurar variáveis locais
 
 1. Copie `.env.example` para `.env.local`.
-2. Preencha os seis valores da configuração Web do passo 2.
+2. Preencha os seis valores da configuração Web copiados no passo 2.
 3. Reinicie o servidor Vite após alterar o arquivo.
 4. Execute `npm ci`, `npm test`, `npm run test:rules`, `npm run typecheck` e `npm run build`.
+5. Para a demo do GitHub Pages, cadastre os seis valores como **Repository variables** em GitHub → Settings → Secrets and variables → Actions → Variables. Use os nomes `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID` e `VITE_FIREBASE_APP_ID`. São configurações públicas do cliente, não credenciais administrativas.
 
 As variáveis `VITE_*` são entregues ao navegador e **não são segredos**. Nunca coloque JSON de service account, chave privada, senha ou token administrativo nelas ou no GitHub.
 
-## 6. Configurar deploy
+## 6. Configurar Authentication e deploy
 
-No Vercel, importe o repositório e cadastre as mesmas seis variáveis como Environment Variables para Production, Preview e Development conforme necessário. Adicione o domínio atribuído pelo Vercel à lista de Authorized domains do Firebase Authentication.
+1. Abra **Authentication → Sign-in method** e habilite o provedor **Google**, escolhendo o e-mail de suporte.
+2. Em **Authentication → Settings → Authorized domains**, confirme `localhost` e adicione `afonsohenriqueb.github.io` para a demo do Pages. Adicione também o domínio Vercel quando ele existir.
+3. No Vercel, quando configurado, cadastre as mesmas seis variáveis como Environment Variables para Production, Preview e Development.
+4. Não considere o login validado até testar redirecionamento, retorno e persistência com uma conta de teste.
 
 ## 7. Custos e limites
 
