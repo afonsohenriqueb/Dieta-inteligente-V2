@@ -31,21 +31,23 @@ Este guia prepara o Firebase no plano gratuito (Spark). A criação do projeto e
 1. Abra **Firestore Database → Criar banco de dados**.
 2. Selecione modo de produção.
 3. Escolha cuidadosamente a região (sugestão: `southamerica-east1`).
-4. Depois de criado, publique as regras deste repositório: `firestore.rules`.
+4. Depois de criado, mantenha as regras em modo de produção e aguarde a revisão final da branch V2. **Não publique `firestore.rules` no Firebase real antes da aprovação explícita da revisão e dos testes.**
 5. Não use regras abertas como `allow read, write: if true`.
 
 O aplicativo usa:
 - `users/{uid}`: perfil.
 - `users/{uid}/dietPlans/{planId}`: cardápios e registros.
+- `users/{uid}/weightEntries/{entryId}`: pesagens.
+- `users/{uid}/bodyMetrics/{recordId}`: avaliações e métricas corporais.
 
-As regras garantem que cada pessoa acesse somente documentos associados ao próprio UID. Antes de produção, ainda devemos testar as regras com Firebase Emulator Suite e validar melhor a estrutura interna dos cardápios.
+As regras testadas no emulador isolam documentos pelo UID autenticado. A validação estrutural dos cardápios foi simplificada para respeitar o limite de expressões do Firestore; a validação detalhada de receitas e ingredientes permanece no motor da aplicação. Isso ainda exige revisão antes de produção.
 
 ## 5. Configurar variáveis locais
 
 1. Copie `.env.example` para `.env.local`.
 2. Preencha os seis valores da configuração Web do passo 2.
 3. Reinicie o servidor Vite após alterar o arquivo.
-4. Execute `npm install`, `npm test`, `npm run typecheck` e `npm run build`.
+4. Execute `npm ci`, `npm test`, `npm run test:rules`, `npm run typecheck` e `npm run build`.
 
 As variáveis `VITE_*` são entregues ao navegador e **não são segredos**. Nunca coloque JSON de service account, chave privada, senha ou token administrativo nelas ou no GitHub.
 
