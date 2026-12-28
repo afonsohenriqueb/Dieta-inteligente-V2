@@ -1,62 +1,166 @@
-rules_version = '2';
+﻿rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function owns(uid) { return request.auth != null && request.auth.uid == uid; }
+    function owns(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
     function validProfile() {
       return request.resource.data.keys().hasOnly([
-        'displayName','mealsPerDay','goal','updatedAt','age','heightCm','weightKg','targetWeightKg','sex','activityLevel'
+        'displayName', 'mealsPerDay', 'goal', 'updatedAt', 'age', 'heightCm',
+        'weightKg', 'targetWeightKg', 'sex', 'activityLevel'
       ])
+      && request.resource.data.keys().hasAll(['displayName', 'mealsPerDay', 'goal', 'updatedAt'])
       && request.resource.data.displayName is string
+      && request.resource.data.displayName.size() > 0
       && request.resource.data.displayName.size() <= 100
-      && request.resource.data.mealsPerDay in [3,4,5]
-      && request.resource.data.goal in ['equilibrio','emagrecimento','ganho-massa']
-      && request.resource.data.updatedAt is timestamp
+      && request.resource.data.mealsPerDay in [3, 4, 5]
+      && request.resource.data.goal in ['equilibrio', 'emagrecimento', 'ganho-massa']
+      && request.resource.data.updatedAt == request.time
       && (!('age' in request.resource.data) || (request.resource.data.age is number && request.resource.data.age >= 18 && request.resource.data.age <= 100))
       && (!('heightCm' in request.resource.data) || (request.resource.data.heightCm is number && request.resource.data.heightCm >= 100 && request.resource.data.heightCm <= 250))
       && (!('weightKg' in request.resource.data) || (request.resource.data.weightKg is number && request.resource.data.weightKg >= 25 && request.resource.data.weightKg <= 350))
       && (!('targetWeightKg' in request.resource.data) || (request.resource.data.targetWeightKg is number && request.resource.data.targetWeightKg >= 25 && request.resource.data.targetWeightKg <= 350))
-      && (!('sex' in request.resource.data) || request.resource.data.sex in ['feminino','masculino'])
-      && (!('activityLevel' in request.resource.data) || request.resource.data.activityLevel in ['sedentario','leve','moderado','alto','muito-alto']);
+      && (!('sex' in request.resource.data) || request.resource.data.sex in ['feminino', 'masculino'])
+      && (!('activityLevel' in request.resource.data) || request.resource.data.activityLevel in ['sedentario', 'leve', 'moderado', 'alto', 'muito-alto']);
     }
+
+    function validNutrition(value) {
+      return value is map
+        && value.keys().hasOnly(['kcal', 'protein', 'fiber', 'cost'])
+        && value.keys().hasAll(['kcal', 'protein', 'fiber', 'cost'])
+        && value.kcal is number && value.kcal >= 0 && value.kcal <= 100000
+        && value.protein is number && value.protein >= 0 && value.protein <= 10000
+        && value.fiber is number && value.fiber >= 0 && value.fiber <= 10000
+        && value.cost is number && value.cost >= 0 && value.cost <= 100000;
+    }
+
+    function validIngredient(value) {
+      return value is map
+        && value.keys().hasOnly(['food', 'grams'])
+        && value.keys().hasAll(['food', 'grams'])
+        && value.food in ['arroz', 'feijao', 'frango', 'carne', 'sardinha', 'ovo', 'leite', 'iogurte', 'aveia', 'pao', 'cuscuz', 'batata', 'batatadoce', 'abobora', 'chuchu', 'abobrinha', 'cenoura', 'repolho', 'couve', 'tomate', 'alface', 'oleo', 'cafe', 'banana', 'laranja', 'maca', 'mamao', 'goiaba']
+        && value.grams is number && value.grams > 0 && value.grams <= 2000;
+    }
+
+    function validIngredients(value) {
+      return value is list && value.size() >= 1 && value.size() <= 10
+        && validIngredient(value[0])
+        && (value.size() < 2 || validIngredient(value[1]))
+        && (value.size() < 3 || validIngredient(value[2]))
+        && (value.size() < 4 || validIngredient(value[3]))
+        && (value.size() < 5 || validIngredient(value[4]))
+        && (value.size() < 6 || validIngredient(value[5]))
+        && (value.size() < 7 || validIngredient(value[6]))
+        && (value.size() < 8 || validIngredient(value[7]))
+        && (value.size() < 9 || validIngredient(value[8]))
+        && (value.size() < 10 || validIngredient(value[9]));
+    }
+    function validRecipe(value) {
+      return value is map
+        && value.keys().hasOnly(['id', 'title', 'description', 'ingredients'])
+        && value.keys().hasAll(['id', 'title', 'ingredients'])
+        && value.id is string && value.id.size() > 0 && value.id.size() <= 60
+        && value.title is string && value.title.size() > 0 && value.title.size() <= 100
+        && (!('description' in value) || (value.description is string && value.description.size() <= 500))
+        && validIngredients(value.ingredients);
+    }
+
+    function validMeal(value) {
+      return value is map
+        && value.keys().hasOnly(['type', 'label', 'recipe', 'nutrition'])
+        && value.keys().hasAll(['type', 'label', 'recipe', 'nutrition'])
+        && value.type in ['breakfast', 'morningSnack', 'lunch', 'afternoonSnack', 'dinner']
+        && value.label is string && value.label.size() > 0 && value.label.size() <= 60
+        && validRecipe(value.recipe)
+        && validNutrition(value.nutrition);
+    }
+
+    function validMeals(meals, count) {
+      return meals is list && meals.size() == count
+        && validMeal(meals[0])
+        && validMeal(meals[1])
+        && validMeal(meals[2])
+        && (count < 4 || validMeal(meals[3]))
+        && (count < 5 || validMeal(meals[4]));
+    }
+
+    function validMenuDay(value, expectedDay, mealsPerDay) {
+      return value is map
+        && value.keys().hasOnly(['day', 'meals', 'total'])
+        && value.keys().hasAll(['day', 'meals', 'total'])
+        && value.day == expectedDay
+        && validMeals(value.meals, mealsPerDay)
+        && validNutrition(value.total);
+    }
+
+    function validMenu(value, mealsPerDay) {
+      return value is list && value.size() == 7
+        && validMenuDay(value[0], 1, mealsPerDay)
+        && validMenuDay(value[1], 2, mealsPerDay)
+        && validMenuDay(value[2], 3, mealsPerDay)
+        && validMenuDay(value[3], 4, mealsPerDay)
+        && validMenuDay(value[4], 5, mealsPerDay)
+        && validMenuDay(value[5], 6, mealsPerDay)
+        && validMenuDay(value[6], 7, mealsPerDay);
+    }
+
     function validDietPlan() {
-      return request.resource.data.keys().hasOnly(['title','notes','createdAt','createdAtServer','mealsPerDay','menu'])
-      && request.resource.data.keys().hasAll(['title','notes','createdAt','createdAtServer','mealsPerDay','menu'])
-      && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 100
-      && request.resource.data.notes is string && request.resource.data.notes.size() <= 2000
-      && request.resource.data.createdAt is string && request.resource.data.createdAtServer is timestamp
-      && request.resource.data.mealsPerDay in [3,4,5]
-      && (request.resource.data.menu == null || (request.resource.data.menu is list && request.resource.data.menu.size() == 7));
+      return request.resource.data.keys().hasOnly(['title', 'notes', 'createdAt', 'createdAtServer', 'mealsPerDay', 'menu'])
+        && request.resource.data.keys().hasAll(['title', 'notes', 'createdAt', 'createdAtServer', 'mealsPerDay', 'menu'])
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 100
+        && request.resource.data.notes is string && request.resource.data.notes.size() <= 2000
+        && request.resource.data.createdAt is string && request.resource.data.createdAt.size() <= 40
+        && request.resource.data.createdAtServer == request.time
+        && request.resource.data.mealsPerDay in [3, 4, 5]
+        && (request.resource.data.menu == null || validMenu(request.resource.data.menu, request.resource.data.mealsPerDay));
     }
+
     function validWeightEntry() {
-      return request.resource.data.keys().hasOnly(['weightKg','measuredAt','createdAt'])
-      && request.resource.data.weightKg is number && request.resource.data.weightKg >= 25 && request.resource.data.weightKg <= 350
-      && request.resource.data.measuredAt is string && request.resource.data.createdAt is timestamp;
+      return request.resource.data.keys().hasOnly(['weightKg', 'measuredAt', 'createdAt'])
+        && request.resource.data.keys().hasAll(['weightKg', 'measuredAt', 'createdAt'])
+        && request.resource.data.weightKg is number && request.resource.data.weightKg >= 25 && request.resource.data.weightKg <= 350
+        && request.resource.data.measuredAt is string && request.resource.data.measuredAt.size() <= 40
+        && request.resource.data.createdAt == request.time;
     }
+
+    function validBodyMetric() {
+      return request.resource.data.keys().hasOnly(['recordedAt', 'weightKg', 'heightCm', 'age', 'sex', 'activity', 'goal', 'calories', 'createdAt'])
+        && request.resource.data.keys().hasAll(['recordedAt', 'weightKg', 'heightCm', 'age', 'sex', 'activity', 'goal', 'calories', 'createdAt'])
+        && request.resource.data.weightKg is number && request.resource.data.weightKg >= 25 && request.resource.data.weightKg <= 350
+        && request.resource.data.heightCm is number && request.resource.data.heightCm >= 100 && request.resource.data.heightCm <= 250
+        && request.resource.data.age is number && request.resource.data.age >= 18 && request.resource.data.age <= 100
+        && request.resource.data.sex in ['female', 'male']
+        && request.resource.data.activity in [1.2, 1.375, 1.55, 1.725, 1.9]
+        && request.resource.data.goal in ['lose', 'maintain', 'gain']
+        && request.resource.data.calories in [1000, 1200, 1500, 1800]
+        && request.resource.data.recordedAt is string && request.resource.data.recordedAt.size() <= 40
+        && request.resource.data.createdAt == request.time;
+    }
+
     match /users/{uid} {
       allow read: if owns(uid);
       allow create, update: if owns(uid) && validProfile();
-      allow delete: if owns(uid);
+      // A exclusao do documento pai nao remove subcolecoes no Firestore.
+      // Mantemos esta operacao bloqueada ate existir exclusao em cascata testada.
+      allow delete: if false;
+
       match /bodyMetrics/{recordId} {
         allow read, delete: if owns(uid);
-        allow create, update: if owns(uid)
-          && request.resource.data.keys().hasOnly(['recordedAt','weightKg','heightCm','age','sex','activity','goal','calories','createdAt'])
-          && request.resource.data.weightKg is number && request.resource.data.weightKg >= 25 && request.resource.data.weightKg <= 350
-          && request.resource.data.heightCm is number && request.resource.data.heightCm >= 100 && request.resource.data.heightCm <= 250
-          && request.resource.data.age is number && request.resource.data.age >= 18 && request.resource.data.age <= 100
-          && request.resource.data.sex in ['female','male']
-          && request.resource.data.activity in [1.2,1.375,1.55,1.725,1.9]
-          && request.resource.data.goal in ['lose','maintain','gain']
-          && request.resource.data.calories in [1000,1200,1500,1800]
-          && request.resource.data.recordedAt is string
-          && request.resource.data.createdAt is timestamp;
+        allow create: if owns(uid) && validBodyMetric();
+        allow update: if false;
       }
+
       match /dietPlans/{planId} {
         allow read, delete: if owns(uid);
-        allow create, update: if owns(uid) && validDietPlan();
+        allow create: if owns(uid) && validDietPlan();
+        allow update: if false;
       }
+
       match /weightEntries/{entryId} {
         allow read, delete: if owns(uid);
-        allow create, update: if owns(uid) && validWeightEntry();
+        allow create: if owns(uid) && validWeightEntry();
+        allow update: if false;
       }
     }
   }
