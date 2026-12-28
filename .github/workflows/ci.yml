@@ -2,7 +2,7 @@ name: Verificação da aplicação
 
 on:
   push:
-    branches: [main, feat/github-pages-demo, fix/mobile-auth-profile-save]
+    branches: [main, feat/github-pages-demo, fix/mobile-auth-profile-save, chore/stabilizacao-seguranca-ci]
   pull_request:
 
 concurrency:
@@ -22,13 +22,11 @@ jobs:
           node-version: 24
       - name: Instalar dependências
         run: npm install
-      - name: Auditar dependências
-        run: |
-          npm audit --json > npm-audit.json || true
-          node -e "const a=require('./npm-audit.json'); for (const [n,v] of Object.entries(a.vulnerabilities||{})) console.log(n+' | '+v.severity+' | direct='+v.isDirect+' | fix='+JSON.stringify(v.fixAvailable))"
       - name: Testar motor de cardápios
         run: npm test
       - name: Verificar tipos
         run: npm run typecheck
       - name: Gerar build
         run: npm run build
+      - name: Auditar dependências
+        run: npm audit --audit-level=moderate
