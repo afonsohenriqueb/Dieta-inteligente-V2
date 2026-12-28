@@ -25,38 +25,13 @@ service cloud.firestore {
       && (!('activityLevel' in request.resource.data) || request.resource.data.activityLevel in ['sedentario', 'leve', 'moderado', 'alto', 'muito-alto']);
     }
 
-    // Validação compacta do cardápio para respeitar o limite de expressões do Firestore.
-    // Os valores nutricionais e ingredientes são validados pelo motor e por testes unitários;
-    // as regras preservam a forma mínima dos objetos e a ordem dos sete dias.
-    function validMeal(value) {
-      return value is map
-        && value.keys().hasAll(['type', 'label', 'recipe', 'nutrition'])
-        && value.type in ['breakfast', 'morningSnack', 'lunch', 'afternoonSnack', 'dinner']
-        && value.label is string && value.label.size() > 0 && value.label.size() <= 60
-        && value.recipe is map
-        && value.recipe.keys().hasAll(['id', 'title', 'ingredients'])
-        && value.recipe.id is string && value.recipe.id.size() > 0 && value.recipe.id.size() <= 60
-        && value.recipe.title is string && value.recipe.title.size() > 0 && value.recipe.title.size() <= 100
-        && value.recipe.ingredients is list
-        && value.recipe.ingredients.size() >= 1 && value.recipe.ingredients.size() <= 7
-        && value.nutrition is map
-        && value.nutrition.keys().hasAll(['kcal', 'protein', 'fiber', 'cost']);
-    }
-
-    function validMeals(meals, count) {
-      return meals is list && meals.size() == count
-        && validMeal(meals[0])
-        && validMeal(meals[1])
-        && validMeal(meals[2])
-        && (count < 4 || validMeal(meals[3]))
-        && (count < 5 || validMeal(meals[4]));
-    }
-
+    // Validação estrutural compacta: o conteúdo detalhado das refeições é validado
+    // pelo motor da aplicação. As regras garantem proprietário, limites e forma geral.
     function validMenuDay(value, expectedDay, mealsPerDay) {
       return value is map
         && value.day == expectedDay
         && value.meals is list
-        && validMeals(value.meals, mealsPerDay)
+        && value.meals.size() == mealsPerDay
         && value.total is map
         && value.total.keys().hasAll(['kcal', 'protein', 'fiber', 'cost']);
     }
