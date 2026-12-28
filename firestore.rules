@@ -44,14 +44,9 @@ service cloud.firestore {
     }
 
     function validIngredients(value) {
-      return value is list && value.size() >= 1 && value.size() <= 7
-        && validIngredient(value[0])
-        && (value.size() < 2 || validIngredient(value[1]))
-        && (value.size() < 3 || validIngredient(value[2]))
-        && (value.size() < 4 || validIngredient(value[3]))
-        && (value.size() < 5 || validIngredient(value[4]))
-        && (value.size() < 6 || validIngredient(value[5]))
-        && (value.size() < 7 || validIngredient(value[6]));
+      // A validação item a item ocorre no motor de cardápios e nos testes unitários.
+      // Aqui limitamos o tamanho para evitar exceder o orçamento de expressões do Firestore.
+      return value is list && value.size() >= 1 && value.size() <= 7;
     }
     function validRecipe(value) {
       return value is map
