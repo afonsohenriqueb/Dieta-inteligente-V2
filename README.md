@@ -28,7 +28,7 @@ Esta etapa já inclui interface, autenticação Google para web, perfil, histór
 4. Siga o guia [Configuração do Firebase](docs/FIREBASE-SETUP.md) para criar o projeto no plano Spark e habilitar Authentication > Google e Cloud Firestore.
 5. Preencha as variáveis públicas Firebase em `.env.local`.
 6. Em Authentication > Settings, autorize `localhost` e os domínios de produção.
-7. Publique as regras de `firestore.rules` no Firestore.
+7. **Não publique ainda** as regras de `firestore.rules` no projeto real. Aguarde a revisão final, a validação da autenticação e a autorização explícita para produção.
 8. Execute `npm run dev`.
 
 As variáveis `VITE_*` são configurações públicas do cliente, não segredos administrativos. Nunca coloque service-account JSON ou credenciais privadas no frontend.
@@ -54,7 +54,7 @@ O login Google nativo dentro do APK ainda exige integração com plugin OAuth na
 
 ## Segurança e privacidade
 
-As regras iniciais isolam documentos pelo UID autenticado. Antes de produção, adicionar validação de esquema, limites de tamanho, testes com Firebase Emulator Suite, política de privacidade, exportação e exclusão de dados e revisão LGPD. Dados pessoais alimentares e físicos exigem proteção e minimização.
+As regras em revisão isolam documentos pelo UID autenticado e são testadas no Firebase Emulator Suite. Ainda faltam validação real de autenticação e persistência, revisão final das regras, política de privacidade, exclusão integral da conta e revisão LGPD. Não publique as regras no projeto real antes da aprovação explícita. Dados pessoais alimentares e físicos exigem proteção e minimização.
 
 ## Custos
 
