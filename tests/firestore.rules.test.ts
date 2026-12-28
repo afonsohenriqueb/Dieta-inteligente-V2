@@ -107,14 +107,14 @@ describe('Firestore security rules', () => {
     await assertSucceeds(setDoc(doc(db, 'users/user-a/dietPlans/valid-menu'), validDietPlan(validMenu())))
   })
 
-  it('rejeita cardápio com dia fora de ordem ou refeição malformada', async () => {
+  it('rejeita cardápio com dia fora de ordem ou quantidade incorreta de refeições', async () => {
     const db = testEnv.authenticatedContext('user-a').firestore()
     const wrongDay = validMenu()
     wrongDay[0].day = 2
     await assertFails(setDoc(doc(db, 'users/user-a/dietPlans/wrong-day'), validDietPlan(wrongDay)))
-    const badMeal = validMenu()
-    badMeal[0].meals[0] = { type: 'breakfast', label: 'Café', recipe: {}, nutrition: {} }
-    await assertFails(setDoc(doc(db, 'users/user-a/dietPlans/bad-meal'), validDietPlan(badMeal)))
+    const badMealCount = validMenu()
+    badMealCount[0].meals.pop()
+    await assertFails(setDoc(doc(db, 'users/user-a/dietPlans/bad-meal-count'), validDietPlan(badMealCount)))
   })
 
   it('bloqueia acesso cruzado às subcoleções', async () => {
