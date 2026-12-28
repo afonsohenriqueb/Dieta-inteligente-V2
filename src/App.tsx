@@ -171,18 +171,42 @@ export default function App() {
     } finally { setBusy(false) }
   }
 
-  function exportData() {
-    const payload = { exportedAt: new Date().toISOString(), account: { uid: user?.uid, email: user?.email, displayName: user?.displayName }, profile, dietPlans: plans, notice: 'Estimativas informativas; não substituem avaliação profissional.' }
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' })
-    const url = URL.createObjectURL(blob)
-    const anchor = document.createElement('a')
-    anchor.href = url
-    anchor.download = 'pratoleve-dados-' + new Date().toISOString().slice(0, 10) + '.json'
-    document.body.appendChild(anchor)
-    anchor.click()
-    anchor.remove()
-    URL.revokeObjectURL(url)
-    setMessage('Exportação preparada com os dados carregados nesta sessão.')
+  async function exportData() {
+    if (!user || !db) {
+      setMessage('Entre com sua conta Google para exportar seus dados.')
+      return
+    }
+    setBusy(true)
+    setMessage('Preparando a exportação completa dos seus dados…')
+    try {
+      const metricsSnap = await getDocs(query(
+        collection(db, 'users', user.uid, 'bodyMetrics'),
+        orderBy('recordedAt', 'desc'),
+      ))
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        account: { uid: user.uid, email: user.email, displayName: user.displayName },
+        profile,
+        dietPlans: plans,
+        weightEntries: weights,
+        bodyMetrics: metricsSnap.docs.map(item => ({ id: item.id, ...item.data() })),
+        notice: 'Estimativas informativas; não substituem avaliação profissional.',
+      }
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' })
+      const url = URL.createObjectURL(blob)
+      const anchor = document.createElement('a')
+      anchor.href = url
+      anchor.download = 'pratoleve-dados-' + new Date().toISOString().slice(0, 10) + '.json'
+      document.body.appendChild(anchor)
+      anchor.click()
+      anchor.remove()
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+      setMessage('Exportação concluída: perfil, cardápios, pesagens e avaliações incluídos.')
+    } catch {
+      setMessage('Não foi possível concluir a exportação completa. Confira sua conexão e tente novamente.')
+    } finally {
+      setBusy(false)
+    }
   }
 
   function createWeek() {
