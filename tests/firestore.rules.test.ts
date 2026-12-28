@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { initializeTestEnvironment, assertFails, assertSucceeds, type RulesTestEnvironment } from '@firebase/rules-unit-testing'
 import { collection, deleteDoc, doc, getDoc, setDoc, updateDoc, serverTimestamp } from 'firebase/firestore'
 
-let testEnv: RulesTestEnvironment
+let testEnv: RulesTestEnvironment | undefined
 
 const validProfile = () => ({
   displayName: 'Pessoa Teste',
@@ -61,15 +61,16 @@ const validDietPlan = (menu: unknown = null) => ({
 beforeAll(async () => {
   testEnv = await initializeTestEnvironment({
     projectId: 'demo-pratoleve-rules',
-    firestore: { rules: readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8') },
+    firestore: { rules: readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8').replace(/^\uFEFF/, '') },
   })
 })
 
 afterAll(async () => {
-  await testEnv.cleanup()
+  await testEnv?.cleanup()
 })
 
 beforeEach(async () => {
+  if (!testEnv) throw new Error('Firestore test environment was not initialized')
   await testEnv.clearFirestore()
 })
 
