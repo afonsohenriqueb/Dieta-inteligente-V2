@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getRedirectResult, onAuthStateChanged, signInWithRedirect, signOut, type User } from 'firebase/auth'
-import { addDoc, collection, deleteDoc, getDoc, getDocs, orderBy, query, serverTimestamp, setDoc, doc } from 'firebase/firestore'
+import { addDoc, collection, deleteDoc, getDoc, getDocs, orderBy, query, serverTimestamp, setDoc, doc, writeBatch } from 'firebase/firestore'
 import { Activity, Apple, CalendarDays, Cloud, LogIn, LogOut, Save, ShieldCheck, ShoppingBasket, RefreshCw, Sun, Moon, TrendingUp, Scale } from 'lucide-react'
 import { auth, db, firebaseConfigured, googleProvider } from './firebase'
 import { calculateEnergy, validateProfile, type DietPlan, type Profile, type WeightEntry } from './diet'
@@ -54,7 +54,7 @@ export default function App() {
     let active = true
     setPlans([])
     setWeights([])
-    setProfile({ ...blank, displayName: user?.displayName || '' })
+    setProfile({ ...blank, displayName: user?.displayName || user?.email?.split('@')[0] || '' })
     if (!user || !db) return () => { active = false }
 
     const uid = user.uid
@@ -127,20 +127,37 @@ export default function App() {
   }
 
   async function saveWeight() {
-    if (!user || !db || !profile.heightCm) { setMessage('Entre, informe sua altura e tente novamente.'); return }
+    if (!user || !db) { setMessage('Entre com sua conta Google para registrar uma pesagem.'); return }
     const weightKg = Number(weightInput || profile.weightKg)
     if (!Number.isFinite(weightKg) || weightKg < 25 || weightKg > 350) { setMessage('Informe um peso válido entre 25 e 350 kg.'); return }
+    const nextProfile = { ...profile, weightKg }
+    const profileErrors = validateProfile(nextProfile)
+    if (profileErrors.length) {
+      setMessage('Antes de registrar a pesagem, complete e salve seu perfil. ' + profileErrors.join(' '))
+      return
+    }
     setBusy(true)
     try {
       const measuredAt = new Date().toISOString()
-      const ref = await addDoc(collection(db, 'users', user.uid, 'weightEntries'), { weightKg, measuredAt, createdAt: serverTimestamp() })
-      setWeights(current => [...current, { id: ref.id, weightKg, measuredAt }].sort((a,b) => a.measuredAt.localeCompare(b.measuredAt)))
-      setProfile(current => ({ ...current, weightKg }))
-      await setDoc(doc(db, 'users', user.uid), { ...Object.fromEntries(Object.entries(profile).filter(([, value]) => value !== undefined)), weightKg, updatedAt: serverTimestamp() }, { merge: true })
+      const weightRef = doc(collection(db, 'users', user.uid, 'weightEntries'))
+      const batch = writeBatch(db)
+      batch.set(weightRef, { weightKg, measuredAt, createdAt: serverTimestamp() })
+      batch.set(doc(db, 'users', user.uid), {
+        ...Object.fromEntries(Object.entries(nextProfile).filter(([, value]) => value !== undefined)),
+        updatedAt: serverTimestamp(),
+      }, { merge: true })
+      // As duas gravações são atômicas: ambas são confirmadas ou nenhuma é gravada.
+      await batch.commit()
+      setWeights(current => [...current, { id: weightRef.id, weightKg, measuredAt }].sort((a,b) => a.measuredAt.localeCompare(b.measuredAt)))
+      setProfile(nextProfile)
       setWeightInput('')
-      setMessage('Pesagem registrada no seu histórico.')
-    } catch { setMessage('Não foi possível salvar a pesagem. Verifique a conexão e as regras do Firestore.') }
-    finally { setBusy(false) }
+      setMessage('Pesagem e perfil atualizados no histórico.')
+    } catch (error: unknown) {
+      const code = typeof error === 'object' && error && 'code' in error ? String(error.code) : ''
+      setMessage(code === 'permission-denied'
+        ? 'O Firestore recusou a gravação. Confira as regras publicadas no projeto Firebase.'
+        : 'Não foi possível salvar a pesagem. Nenhuma das duas alterações foi confirmada; confira a conexão e tente novamente.')
+    } finally { setBusy(false) }
   }
 
   async function savePlan() {
