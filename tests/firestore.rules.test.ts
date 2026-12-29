@@ -117,6 +117,21 @@ describe('Firestore security rules', () => {
     await assertFails(setDoc(doc(db, 'users/user-a/dietPlans/bad-meal-count'), validDietPlan(badMealCount)))
   })
 
+  it('rejeita refeições e valores nutricionais com estrutura ou limites inválidos', async () => {
+    const db = testEnv.authenticatedContext('user-a').firestore()
+    const malformedMeal = validMenu()
+    malformedMeal[0].meals[0].nutrition.kcal = '300' as unknown as number
+    await assertFails(setDoc(doc(db, 'users/user-a/dietPlans/bad-nutrition'), validDietPlan(malformedMeal)))
+
+    const extraMealField = validMenu()
+    ;(extraMealField[0].meals[0] as unknown as Record<string, unknown>).admin = true
+    await assertFails(setDoc(doc(db, 'users/user-a/dietPlans/extra-meal-field'), validDietPlan(extraMealField)))
+
+    const excessiveTotal = validMenu()
+    excessiveTotal[0].total.kcal = 9000
+    await assertFails(setDoc(doc(db, 'users/user-a/dietPlans/excessive-total'), validDietPlan(excessiveTotal)))
+  })
+
   it('bloqueia acesso cruzado às subcoleções', async () => {
     const db = testEnv.authenticatedContext('user-a').firestore()
     await assertFails(setDoc(doc(db, 'users/user-b/weightEntries/entry-1'), validWeightEntry()))
