@@ -32,7 +32,9 @@ service cloud.firestore {
         && value.day == expectedDay
         && value.meals is list
         && value.meals.size() == mealsPerDay
-        && value.total is map;
+        && value.total is map
+        && value.total.kcal is number
+        && value.total.kcal >= 0 && value.total.kcal <= 5000;
     }
 
     function validMenu(value, mealsPerDay) {
