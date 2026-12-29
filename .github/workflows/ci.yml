@@ -2,33 +2,38 @@ name: Verificação da aplicação
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/github-pages-demo, fix/mobile-auth-profile-save, chore/stabilizacao-seguranca-ci]
   pull_request:
-    branches: [main]
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - name: Baixar código
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       - name: Configurar Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: 24
+      - name: Configurar Java para o emulador do Firestore
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Instalar dependências
-        run: npm install
-      - name: Auditar dependências
-        run: |
-          npm audit --json > npm-audit.json || true
-          node -e "const a=require('./npm-audit.json'); for (const [n,v] of Object.entries(a.vulnerabilities||{})) console.log(n+' | '+v.severity+' | direct='+v.isDirect+' | fix='+JSON.stringify(v.fixAvailable))"
+        run: npm ci
       - name: Testar motor de cardápios
         run: npm test
+      - name: Testar regras de segurança no emulador
+        run: npm run test:rules
       - name: Verificar tipos
         run: npm run typecheck
       - name: Gerar build
         run: npm run build
+      - name: Auditar dependências
+        run: npm audit --audit-level=moderate
