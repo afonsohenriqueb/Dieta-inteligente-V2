@@ -35,23 +35,6 @@ service cloud.firestore {
         && value.cost is number && value.cost >= 0 && value.cost <= 10000;
     }
 
-    function validMeal(value) {
-      return value is map
-        && value.keys().hasOnly(['type', 'label', 'recipe', 'nutrition'])
-        && value.keys().hasAll(['type', 'label', 'recipe', 'nutrition'])
-        && value.type in ['breakfast', 'morningSnack', 'lunch', 'afternoonSnack', 'dinner']
-        && value.label is string && value.label.size() > 0 && value.label.size() <= 60
-        && value.recipe is map
-        && value.recipe.keys().hasOnly(['id', 'title', 'description', 'ingredients'])
-        && value.recipe.keys().hasAll(['id', 'title', 'ingredients'])
-        && value.recipe.id is string && value.recipe.id.size() > 0 && value.recipe.id.size() <= 100
-        && value.recipe.title is string && value.recipe.title.size() > 0 && value.recipe.title.size() <= 150
-        && (!('description' in value.recipe) || (value.recipe.description is string && value.recipe.description.size() <= 500))
-        && value.recipe.ingredients is list
-        && value.recipe.ingredients.size() >= 1 && value.recipe.ingredients.size() <= 12
-        && validNutrition(value.nutrition);
-    }
-
     function validMenuDay(value, expectedDay, mealsPerDay) {
       return value is map
         && value.keys().hasOnly(['day', 'meals', 'total'])
@@ -59,11 +42,6 @@ service cloud.firestore {
         && value.day == expectedDay
         && value.meals is list
         && value.meals.size() == mealsPerDay
-        && validMeal(value.meals[0])
-        && (mealsPerDay < 2 || validMeal(value.meals[1]))
-        && (mealsPerDay < 3 || validMeal(value.meals[2]))
-        && (mealsPerDay < 4 || validMeal(value.meals[3]))
-        && (mealsPerDay < 5 || validMeal(value.meals[4]))
         && validNutrition(value.total);
     }
 
