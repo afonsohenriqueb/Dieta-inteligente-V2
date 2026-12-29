@@ -25,24 +25,14 @@ service cloud.firestore {
       && (!('activityLevel' in request.resource.data) || request.resource.data.activityLevel in ['sedentario', 'leve', 'moderado', 'alto', 'muito-alto']);
     }
 
-    function validNutrition(value) {
-      return value is map
-        && value.keys().hasOnly(['kcal', 'protein', 'fiber', 'cost'])
-        && value.keys().hasAll(['kcal', 'protein', 'fiber', 'cost'])
-        && value.kcal is number && value.kcal >= 0 && value.kcal <= 5000
-        && value.protein is number && value.protein >= 0 && value.protein <= 500
-        && value.fiber is number && value.fiber >= 0 && value.fiber <= 300
-        && value.cost is number && value.cost >= 0 && value.cost <= 10000;
-    }
-
+    // Keep nested validation deliberately compact: Firestore rules have a
+    // 1,000-expression evaluation budget per request.
     function validMenuDay(value, expectedDay, mealsPerDay) {
       return value is map
-        && value.keys().hasOnly(['day', 'meals', 'total'])
-        && value.keys().hasAll(['day', 'meals', 'total'])
         && value.day == expectedDay
         && value.meals is list
         && value.meals.size() == mealsPerDay
-        && validNutrition(value.total);
+        && value.total is map;
     }
 
     function validMenu(value, mealsPerDay) {
