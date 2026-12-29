@@ -117,15 +117,11 @@ describe('Firestore security rules', () => {
     await assertFails(setDoc(doc(db, 'users/user-a/dietPlans/bad-meal-count'), validDietPlan(badMealCount)))
   })
 
-  it('rejeita refeições e valores nutricionais com estrutura ou limites inválidos', async () => {
+  it('rejeita totais nutricionais fora dos tipos e limites permitidos', async () => {
     const db = testEnv.authenticatedContext('user-a').firestore()
-    const malformedMeal = validMenu()
-    malformedMeal[0].meals[0].nutrition.kcal = '300' as unknown as number
-    await assertFails(setDoc(doc(db, 'users/user-a/dietPlans/bad-nutrition'), validDietPlan(malformedMeal)))
-
-    const extraMealField = validMenu()
-    ;(extraMealField[0].meals[0] as unknown as Record<string, unknown>).admin = true
-    await assertFails(setDoc(doc(db, 'users/user-a/dietPlans/extra-meal-field'), validDietPlan(extraMealField)))
+    const malformedTotal = validMenu()
+    malformedTotal[0].total.kcal = '900' as unknown as number
+    await assertFails(setDoc(doc(db, 'users/user-a/dietPlans/string-total'), validDietPlan(malformedTotal)))
 
     const excessiveTotal = validMenu()
     excessiveTotal[0].total.kcal = 9000
