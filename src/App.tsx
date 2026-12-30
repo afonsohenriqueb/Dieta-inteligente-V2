@@ -3,7 +3,7 @@ import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebas
 import { addDoc, collection, deleteDoc, getDoc, getDocs, orderBy, query, serverTimestamp, setDoc, doc } from 'firebase/firestore'
 import { Activity, Apple, CalendarDays, Cloud, LogIn, LogOut, Save, ShieldCheck, ShoppingBasket, RefreshCw } from 'lucide-react'
 import { auth, db, firebaseConfigured, googleProvider } from './firebase'
-import { validateProfile, type DietPlan, type Profile } from './diet'
+import { calculateBodyMetrics, validateProfile, type DietPlan, type Profile } from './diet'
 import { buildShoppingList, foods, formatQuantity, generateWeek, type PlannedDay } from './mealPlanner'
 
 const blank: Profile = { displayName: '', mealsPerDay: 3, goal: 'equilibrio' }
@@ -49,6 +49,11 @@ export default function App() {
         displayName: saved.displayName || signedInUser.displayName || '',
         goal: saved.goal || p.goal,
         mealsPerDay: saved.mealsPerDay || p.mealsPerDay,
+        age: saved.age,
+        heightCm: saved.heightCm,
+        weightKg: saved.weightKg,
+        sex: saved.sex,
+        activityLevel: saved.activityLevel,
       }))
     }
     void load().catch(() => {
@@ -69,8 +74,17 @@ export default function App() {
     if (!user || !db) return
     const errors = validateProfile(profile)
     if (errors.length) { setMessage(errors.join(' ')); return }
-    await setDoc(doc(db, 'users', user.uid), { displayName: profile.displayName, mealsPerDay: profile.mealsPerDay, goal: profile.goal, updatedAt: serverTimestamp() }, { merge: true })
-    setMessage('Perfil salvo com segurança.')
+    try {
+      await setDoc(doc(db, 'users', user.uid), {
+        displayName: profile.displayName, mealsPerDay: profile.mealsPerDay, goal: profile.goal,
+        age: profile.age ?? null, heightCm: profile.heightCm ?? null, weightKg: profile.weightKg ?? null,
+        sex: profile.sex ?? null, activityLevel: profile.activityLevel ?? null,
+        updatedAt: serverTimestamp(),
+      }, { merge: true })
+      setMessage('Perfil salvo com segurança.')
+    } catch {
+      setMessage('Não foi possível salvar o perfil. Verifique sua conexão e as regras do Firestore.')
+    }
   }
 
   async function savePlan() {
@@ -122,6 +136,7 @@ export default function App() {
 
   const shopping = buildShoppingList(week)
   const shoppingTotal = shopping.reduce((sum, item) => sum + item.estimatedCost, 0)
+  const bodyMetrics = calculateBodyMetrics(profile)
 
   return <main className="shell">
     <header className="topbar">
@@ -144,6 +159,12 @@ export default function App() {
         <div className="sectionHead"><div><span className="kicker">01 / PERSONALIZAÇÃO</span><h2>Seu perfil</h2></div><Activity size={22}/></div>
         <p className="muted">Defina suas preferências para montar a distribuição das refeições.</p>
         <label>Como podemos chamar você?<input value={profile.displayName} onChange={e=>setProfile({...profile,displayName:e.target.value})} placeholder="Seu nome"/></label>
+        <label>Idade (anos)<input type="number" min="18" max="100" value={profile.age ?? ''} onChange={e=>setProfile({...profile,age:e.target.value ? Number(e.target.value) : undefined})} placeholder="Ex.: 30"/></label>
+        <label>Altura (cm)<input type="number" min="100" max="250" value={profile.heightCm ?? ''} onChange={e=>setProfile({...profile,heightCm:e.target.value ? Number(e.target.value) : undefined})} placeholder="Ex.: 170"/></label>
+        <label>Peso atual (kg)<input type="number" min="25" max="350" step="0.1" value={profile.weightKg ?? ''} onChange={e=>setProfile({...profile,weightKg:e.target.value ? Number(e.target.value) : undefined})} placeholder="Ex.: 70"/></label>
+        <label>Sexo para a estimativa de TMB<select value={profile.sex ?? ''} onChange={e=>setProfile({...profile,sex:e.target.value ? e.target.value as NonNullable<Profile['sex']> : undefined})}><option value="">Selecione</option><option value="feminino">Feminino</option><option value="masculino">Masculino</option></select></label>
+        <label>Nível de atividade<select value={profile.activityLevel ?? 'sedentario'} onChange={e=>setProfile({...profile,activityLevel:e.target.value as NonNullable<Profile['activityLevel']>})}><option value="sedentario">Sedentário</option><option value="leve">Leve</option><option value="moderado">Moderado</option><option value="alto">Alto</option><option value="muito-alto">Muito alto</option></select></label>
+        {bodyMetrics && <div className="status" aria-live="polite"><strong>Estimativas informativas</strong><br/>IMC: {number(bodyMetrics.bmi,1)} ({bodyMetrics.bmiCategory.replace('-', ' ')}) · TMB: {number(bodyMetrics.bmrKcal)} kcal/dia · Gasto diário estimado: {number(bodyMetrics.estimatedDailyEnergyKcal)} kcal/dia.<br/><small>Não são diagnóstico nem prescrição alimentar. A estimativa de gasto usa fator de atividade e pode variar individualmente.</small></div>}
         <label>Objetivo<select value={profile.goal} onChange={e=>setProfile({...profile,goal:e.target.value as Profile['goal']})}><option value="equilibrio">Equilíbrio alimentar</option><option value="emagrecimento">Organização para emagrecimento</option><option value="ganho-massa">Organização para ganho de massa</option></select></label>
         <label>Refeições por dia<select value={profile.mealsPerDay} onChange={e=>setProfile({...profile,mealsPerDay:Number(e.target.value) as Profile['mealsPerDay']})}><option value={3}>3 refeições</option><option value={4}>4 refeições</option><option value={5}>5 refeições</option></select></label>
         <button className="primary full" onClick={saveProfile} disabled={!user}><Save size={17}/> Salvar perfil</button>
