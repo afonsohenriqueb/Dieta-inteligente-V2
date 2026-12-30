@@ -77,8 +77,11 @@ export default function App() {
     try {
       await setDoc(doc(db, 'users', user.uid), {
         displayName: profile.displayName, mealsPerDay: profile.mealsPerDay, goal: profile.goal,
-        age: profile.age ?? null, heightCm: profile.heightCm ?? null, weightKg: profile.weightKg ?? null,
-        sex: profile.sex ?? null, activityLevel: profile.activityLevel ?? null,
+        ...(profile.age !== undefined ? { age: profile.age } : {}),
+        ...(profile.heightCm !== undefined ? { heightCm: profile.heightCm } : {}),
+        ...(profile.weightKg !== undefined ? { weightKg: profile.weightKg } : {}),
+        ...(profile.sex !== undefined ? { sex: profile.sex } : {}),
+        ...(profile.activityLevel !== undefined ? { activityLevel: profile.activityLevel } : {}),
         updatedAt: serverTimestamp(),
       }, { merge: true })
       setMessage('Perfil salvo com segurança.')
