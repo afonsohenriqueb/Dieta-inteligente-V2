@@ -29,3 +29,19 @@
 .planActions .secondary{padding:7px 10px;font-size:10px}
 
 .historyTools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dangerButton{border:1px solid #8b4b58;background:#3a2028;color:#ffdce2;border-radius:10px;padding:7px 10px;font-size:11px;font-weight:650;cursor:pointer}.dangerButton:disabled{opacity:.5;cursor:not-allowed}.historyTools .secondary{font-size:11px;padding:8px 11px}
+
+
+/* Acompanhamento de peso */
+.weightHistory{margin-top:18px}
+.weightForm{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;margin:18px 0}
+.weightForm label{display:block;color:#d8cde3;font-size:12px;font-weight:650}
+.weightForm input{display:block;width:100%;margin-top:8px;border:1px solid #514261;border-radius:10px;background:#181321;color:#f5effb;padding:12px;min-height:45px}
+.weightChart{margin-top:18px;padding:18px;border:1px solid #443753;border-radius:15px;background:#191422}
+.weightChartHead,.weightChartLabels{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.weightChartHead strong{font-size:13px;color:#f3edf9}.weightChartHead span,.weightChartLabels{font-size:10px;color:#aa9db8}
+.weightChart svg{display:block;width:100%;height:auto;overflow:visible;margin-top:12px}
+.weightChartLabels{padding:0 2px}
+.weightList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.weightRow{display:flex;justify-content:space-between;gap:10px;padding:11px 13px;border:1px solid #40354f;border-radius:10px;color:#b7aabe;font-size:12px}
+.weightRow strong{color:#d8c1ff}
+@media(max-width:700px){.weightForm{grid-template-columns:1fr 1fr}.weightForm button{grid-column:1/-1}.weightList{grid-template-columns:1fr}}
